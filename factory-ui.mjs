@@ -1,42 +1,48 @@
-import {PRESETS,THEMES,preset,renderSite,validateSite} from './factory-core.mjs';
+import {PRESETS,THEMES,preset,renderSite,renderPackage,validateSite,validImage} from './factory-core.mjs?v=20261215-studio';
+import {LAYOUTS,FONTS,PAGES,HEX,zipFiles} from './factory-design.mjs?v=20261215-studio';
 const $=id=>document.getElementById(id);
 const draftKey='sqpr.websiteFactory.draft.v1';
+const projectKey='sqpr.websiteFactory.projects.v1';
 const fields=[...document.querySelectorAll('[data-key]')];
 let state=preset('field'),dirty=false,view='desktop',renderTimer,renderRevision=0,toastTimer;
 const imageCache=new Map();
+let previewPage='home';
 
-function recoverDraft(){
-  try{
-    const saved=JSON.parse(localStorage.getItem(draftKey)||'null');
-    if(!saved||!Object.hasOwn(PRESETS,saved.preset))return;
-    const fresh=preset(saved.preset);
-    for(const field of fields){
-      const key=field.dataset.key;
-      if(typeof saved[key]===typeof fresh[key]&&(typeof fresh[key]==='string'||typeof fresh[key]==='boolean'))fresh[key]=typeof saved[key]==='string'?saved[key].slice(0,3000):saved[key];
-    }
-    if(Object.hasOwn(THEMES,saved.theme))fresh.theme=saved.theme;
-    for(const group of ['pillars','metrics','steps','faqs']){
-      if(!Array.isArray(saved[group])||saved[group].length!==fresh[group].length)continue;
-      fresh[group]=fresh[group].map((row,i)=>Object.fromEntries(Object.entries(row).map(([k,v])=>[k,typeof saved[group][i]?.[k]==='string'?saved[group][i][k].slice(0,2000):v])));
-    }
-    state=fresh;dirty=true;
-  }catch{/* Invalid or inaccessible storage never blocks the editor. */}
+function normalize(saved){
+  if(!saved||typeof saved!=='object'||!Object.hasOwn(PRESETS,saved.preset))throw Error('Invalid Website Factory project.');
+  const fresh=preset(saved.preset);
+  for(const field of fields){
+    const key=field.dataset.key;
+    if(typeof saved[key]===typeof fresh[key]&&(typeof saved[key]==='string'||typeof saved[key]==='boolean'))fresh[key]=typeof saved[key]==='string'?saved[key].slice(0,3000):saved[key];
+  }
+  if(Object.hasOwn(THEMES,saved.theme))fresh.theme=saved.theme;
+  if(!Object.hasOwn(LAYOUTS,fresh.layout))fresh.layout='split';
+  if(!Object.hasOwn(FONTS,fresh.font))fresh.font='modern';
+  if(!['single','multi'].includes(fresh.siteMode))fresh.siteMode='single';
+  for(const key of ['customBackground','customAccent'])if(!HEX.test(fresh[key]))fresh[key]=preset(saved.preset)[key];
+  for(const key of ['logoData','heroData'])if(typeof saved[key]==='string'&&saved[key].length<2_000_000&&validImage(saved[key]))fresh[key]=saved[key];
+  for(const group of ['pillars','metrics','steps','faqs']){
+    if(!Array.isArray(saved[group])||saved[group].length!==fresh[group].length)continue;
+    fresh[group]=fresh[group].map((row,i)=>Object.fromEntries(Object.entries(row).map(([k,v])=>[k,typeof saved[group][i]?.[k]==='string'?saved[group][i][k].slice(0,2000):v])));
+  }
+  return fresh;
 }
+function recoverDraft(){try{const saved=JSON.parse(localStorage.getItem(draftKey)||'null');if(saved){state=normalize(saved);dirty=true;}}catch{}}
 function saveDraft(){
-  try{localStorage.setItem(draftKey,JSON.stringify(state));}
-  catch{/* The current editing session is still usable. */}
+  try{localStorage.setItem(draftKey,JSON.stringify(state));return true;}
+  catch{return false;}
 }
 function tell(message,kind='ok'){
-  const el=$('export-feedback');
-  clearTimeout(toastTimer);el.textContent=message;el.dataset.kind=kind;el.hidden=false;
-  toastTimer=setTimeout(()=>{el.hidden=true;},kind==='error'?14000:6500);
+  const el=$('export-feedback');clearTimeout(toastTimer);$('feedback-message').textContent=message;el.dataset.kind=kind;el.hidden=false;
+  toastTimer=setTimeout(()=>{el.hidden=true;},kind==='error'?18000:7000);
 }
+$('dismiss-feedback').addEventListener('click',()=>{$('export-feedback').hidden=true;clearTimeout(toastTimer);});
 function confirmChange(message,action){
   const dlg=$('confirm-dialog');$('confirm-message').textContent=message;
   dlg.returnValue='cancel';dlg.addEventListener('close',()=>{if(dlg.returnValue==='confirm')action();},{once:true});dlg.showModal();
 }
 function loadPreset(key){
-  state=preset(key);dirty=false;
+  state=preset(key);dirty=false;previewPage='home';
   hydrate();
   saveDraft();schedulePreview(0);
   tell(PRESETS[key].label+' template loaded.');
@@ -46,7 +52,7 @@ function choosePreset(key){
   if(dirty)confirmChange('Loading a different preset replaces your current draft. Copy or download your website first if you need to keep it.',()=>loadPreset(key));
   else loadPreset(key);
 }
-function markEdited(){dirty=true;saveDraft();schedulePreview();}
+function markEdited(){dirty=true;if(!saveDraft())tell('This device has no space for the draft. Export a project backup to keep your work.','error');schedulePreview();}
 
 function buildPresetControls(){
   const box=$('preset-list');
@@ -68,7 +74,7 @@ function buildThemeControls(){
     const swatch=document.createElement('span');swatch.className='theme-swatch';swatch.setAttribute('aria-hidden','true');
     for(const color of [t.bg,t.surface2,t.accent]){const sw=document.createElement('i');sw.style.backgroundColor=color;swatch.append(sw);}
     const label=document.createElement('span');label.textContent=t.name;b.append(swatch,label);
-    b.addEventListener('click',()=>{state.theme=key;syncSelections();markEdited();});box.append(b);
+    b.addEventListener('click',()=>{state.theme=key;state.customPalette=false;state.customBackground=t.bg;state.customAccent=t.accent;hydrate();markEdited();});box.append(b);
   }
 }
 function createGroup(containerId,name,label,keys){
@@ -91,6 +97,25 @@ function syncSelections(){
   for(const b of document.querySelectorAll('[data-preset]'))b.setAttribute('aria-pressed',String(b.dataset.preset===state.preset));
   for(const b of document.querySelectorAll('[data-theme]'))b.setAttribute('aria-pressed',String(b.dataset.theme===state.theme));
   $('lead-settings').hidden=!state.leadForm;$('faq-fields').hidden=!state.faqEnabled;
+  $('custom-colors').hidden=!state.customPalette;$('layout-description').textContent=LAYOUTS[state.layout]?.description||'';
+  $('preview-page-label').hidden=state.siteMode!=='multi';
+  if(state.siteMode!=='multi')previewPage='home';
+  $('preview-page').value=previewPage;
+  for(const [key,thumb,btn] of [['logoData','logo-thumb','remove-logo'],['heroData','hero-thumb','remove-hero']]){
+    const image=validImage(state[key]);$(thumb).hidden=!image;$(btn).hidden=!image;
+    if(image)$(thumb).src=state[key];else $(thumb).removeAttribute('src');
+  }
+  $('custom-alt-label').hidden=!state.heroData;
+  const checks=[
+    [state.brand.trim()&&!/^Your\b/i.test(state.brand),'Business name entered'],
+    [Boolean(state.headline.trim())&&state.headline.trim().length<=120,'Concise hero headline (120 characters or fewer)'],
+    [!validateSite(state).length,'Required export and contact fields valid'],
+    [!state.leadForm?Boolean(state.phone||state.email||!state.ctaUrl.startsWith('#')):Boolean(state.endpoint),'Automatic lead endpoint configured (or direct contact enabled)'],
+    [Boolean(state.websiteUrl),'Published website URL set for canonical SEO'],
+    [Boolean(state.privacyUrl),'Business privacy policy URL entered'],
+    [!state.heroData||!state.showImage||!!state.customPhotoAlt.trim(),'Custom image accessibility description'],
+  ];
+  const list=$('launch-checks');list.replaceChildren(...checks.map(([ok,label])=>{const li=document.createElement('li');li.dataset.ok=String(Boolean(ok));li.textContent=(ok?'✓ ':'○ ')+label;return li;}));
 }
 function hydrate(){
   for(const f of fields){
@@ -105,13 +130,15 @@ function hydrate(){
 }
 for(const f of fields)f.addEventListener('input',()=>{
   state[f.dataset.key]=f.type==='checkbox'?f.checked:f.value;
+  if(f.dataset.key==='siteMode')previewPage='home';
   syncSelections();markEdited();
 });
 $('site-editor').addEventListener('submit',event=>event.preventDefault());
 
-// Only the repository's own template images may be included. Export embeds the image bytes.
+// Template and user-provided images are embedded. Nothing uploaded leaves this browser.
 async function imageFor(config){
   if(!config.showImage)return '';
+  if(validImage(config.heroData))return config.heroData;
   const image=PRESETS[config.preset]?.photo;
   if(!image)return '';
   if(!imageCache.has(image)){
@@ -134,7 +161,7 @@ function schedulePreview(delay=180){
     let image='',imageNote='';
     try{image=await imageFor(config);}catch{imageNote=' · Template image unavailable (retry on export)';}
     if(revision!==renderRevision)return;
-    $('preview-frame').srcdoc=renderSite(config,{image,preview:true});
+    $('preview-frame').srcdoc=renderSite(config,{image,preview:true,multiPage:config.siteMode==='multi',page:previewPage});
     $('preview-status').textContent='Preview updated'+imageNote;
     fitPreview();
   },delay);
@@ -163,6 +190,12 @@ function setView(next){
 $('desktop-view').addEventListener('click',()=>setView('desktop'));
 $('phone-view').addEventListener('click',()=>setView('phone'));
 new ResizeObserver(fitPreview).observe($('preview-area'));
+new ResizeObserver(()=>{document.documentElement.style.setProperty('--factory-header-height',document.querySelector('.factory-bar').getBoundingClientRect().height+'px');fitPreview();}).observe(document.querySelector('.factory-bar'));
+$('preview-page').addEventListener('change',()=>{previewPage=$('preview-page').value;schedulePreview(0);});
+window.addEventListener('message',event=>{
+  if(event.source!==$('preview-frame').contentWindow||event.data?.type!=='sqpr-factory-page'||state.siteMode!=='multi'||!Object.hasOwn(PAGES,event.data.page))return;
+  previewPage=event.data.page;$('preview-page').value=previewPage;schedulePreview(0);
+});
 $('view-preview').addEventListener('click',()=>{document.querySelector('.factory-layout').dataset.mobile='preview';setView('phone');window.scrollTo({top:0});$('preview-title').focus?.();});
 $('edit-site').addEventListener('click',()=>{delete document.querySelector('.factory-layout').dataset.mobile;window.scrollTo({top:0});});
 $('reset-preset').addEventListener('click',()=>confirmChange('Reset this draft to its original industry template? Your customizations will be replaced.',()=>loadPreset(state.preset)));
@@ -174,10 +207,10 @@ async function exportHTML(){
   if(errors.length){tell(errors.join('\n'),'error');return null;}
   let image='';
   try{image=await imageFor(config);}catch{tell('The template image could not be embedded. Retry, or turn off Template hero photo before exporting.','error');return null;}
-  return {html:renderSite(config,{image,preview:false}),brand:config.brand};
+  return {html:renderSite(config,{image,preview:false}),package:()=>zipFiles(renderPackage(config,{image})),brand:config.brand};
 }
-function filename(brand){
-  return (String(brand).normalize('NFKD').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase().slice(0,70)||'sqpr-website')+'.html';
+function filename(brand,extension='.html'){
+  return (String(brand).normalize('NFKD').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase().slice(0,70)||'sqpr-website')+extension;
 }
 async function withExport(button,action){
   if(button.disabled)return;
@@ -186,16 +219,71 @@ async function withExport(button,action){
   catch(e){tell('Could not export the website. '+e.message,'error');}
   finally{button.disabled=false;}
 }
+function download(blob,name){
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');a.download=name;a.href=url;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
 $('download-html').addEventListener('click',()=>withExport($('download-html'),({html,brand})=>{
-  const blob=new Blob([html],{type:'text/html;charset=utf-8'});
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement('a');a.download=filename(brand);a.href=url;document.body.append(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),30000);
+  download(new Blob([html],{type:'text/html;charset=utf-8'}),filename(brand));
   tell('Production HTML downloaded. Rename it index.html for a root Cloudflare Pages deployment.');
 }));
+$('download-package').addEventListener('click',()=>withExport($('download-package'),({package:make,brand})=>{download(make(),filename(brand,'.zip'));tell('Website ZIP downloaded, including deployable HTML and publishing instructions.');}));
 $('copy-html').addEventListener('click',()=>withExport($('copy-html'),async({html})=>{
   try{await navigator.clipboard.writeText(html);tell('Production HTML copied to your clipboard.');}
   catch{$('manual-code').value=html;$('code-dialog').showModal();$('manual-code').focus();$('manual-code').select();}
 }));
 
-recoverDraft();buildPresetControls();buildThemeControls();hydrate();setView('desktop');schedulePreview(0);
+// Local project storage and portable backups are intentionally distinct from
+// hosted owner accounts. An imported JSON file never executes any script.
+function projects(){
+  try{const entries=JSON.parse(localStorage.getItem(projectKey)||'[]');return Array.isArray(entries)?entries.filter(p=>p&&typeof p.name==='string'&&p.config).slice(0,12):[];}catch{return [];}
+}
+function refreshProjects(){
+  const select=$('saved-project');select.replaceChildren(new Option('Saved local projects',''));
+  projects().forEach((p,i)=>select.add(new Option(p.name,String(i))));
+}
+$('save-project').addEventListener('click',()=>{
+  const name=state.brand.trim()||'Untitled project',list=projects(),i=list.findIndex(x=>x.name===name);
+  const save=()=>{
+    const item={name,config:structuredClone(state)};
+    if(i<0&&list.length>=12){tell('This browser stores up to 12 local projects. Export a backup to keep additional websites.','error');return;}
+    if(i>=0)list[i]=item;else list.unshift(item);
+    try{localStorage.setItem(projectKey,JSON.stringify(list));refreshProjects();tell('Project saved on this device.');}
+    catch{tell('Local project storage is full or disabled. Export a project JSON backup instead.','error');}
+  };
+  if(i>=0)confirmChange('Replace the saved project “'+name+'” with this draft?',save);else save();
+});
+function applyProject(config){state=normalize(config);previewPage='home';dirty=true;hydrate();saveDraft();schedulePreview(0);tell('Project opened.');}
+$('load-project').addEventListener('click',()=>{
+  const val=$('saved-project').value;if(val==='')return;
+  const item=projects()[Number(val)];if(!item)return;
+  confirmChange('Open “'+item.name+'” and replace the current draft?',()=>{try{applyProject(item.config)}catch(e){tell(e.message,'error');}});
+});
+$('backup-project').addEventListener('click',()=>{download(new Blob([JSON.stringify({format:'sqpr-website-project',version:2,config:state},null,2)],{type:'application/json'}),filename(state.brand,'.json'));tell('Portable project backup downloaded.');});
+$('import-project').addEventListener('change',async event=>{
+  const file=event.target.files?.[0];event.target.value='';if(!file)return;
+  try{if(file.size>5_000_000)throw Error('Project exceeds the 5 MB import limit.');const data=JSON.parse(await file.text());if(data.format!=='sqpr-website-project'||![1,2].includes(data.version))throw Error('Choose a valid Website Factory project JSON.');const config=normalize(data.config);confirmChange('Import this project and replace the current draft?',()=>applyProject(config));}catch(e){tell('Import failed: '+e.message,'error');}
+});
+async function imageUpload(file,max){
+  if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>12_000_000)throw Error('Choose a PNG, JPEG, or WebP under 12 MB.');
+  const url=URL.createObjectURL(file);
+  try{
+    const img=new Image();img.src=url;await img.decode();
+    if(!img.width||!img.height||img.width*img.height>50_000_000)throw Error('Image is too large. Resize it and retry.');
+    const scale=Math.min(1,max/Math.max(img.width,img.height)),canvas=document.createElement('canvas');
+    canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
+    const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,canvas.width,canvas.height);
+    const result=canvas.toDataURL('image/webp',.84);
+    if(!validImage(result)||result.length>1_900_000)throw Error('This image could not be compressed safely. Choose a smaller file.');
+    return result;
+  }finally{URL.revokeObjectURL(url);}
+}
+for(const [input,key,remove,max] of [['logo-upload','logoData','remove-logo',500],['hero-upload','heroData','remove-hero',1500]]){
+  $(input).addEventListener('change',async event=>{
+    const file=event.target.files?.[0];event.target.value='';if(!file)return;const current=state;
+    try{const data=await imageUpload(file,max);if(state!==current)return;state[key]=data;if(key==='heroData'){state.showImage=true;state.customPhotoAlt='';}hydrate();markEdited();tell('Image added and embedded locally.');}catch(e){tell(e.message,'error');}
+  });
+  $(remove).addEventListener('click',()=>{state[key]='';hydrate();markEdited();});
+}
+for(const [key,value] of Object.entries(LAYOUTS))$('layout').add(new Option(value.label,key));
+for(const [key,value] of Object.entries(FONTS))$('font').add(new Option(value.label,key));
+recoverDraft();buildPresetControls();buildThemeControls();hydrate();refreshProjects();setView('desktop');schedulePreview(0);

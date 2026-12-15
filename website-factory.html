@@ -4,14 +4,15 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0d1110"><meta name="description" content="Create a responsive, white-label business website with SQPR Website Factory™. Choose a template, customize and download standalone HTML.">
 <title>SQPR Website Factory™ | Build your website</title>
-<link rel="stylesheet" href="factory.css">
+<link rel="stylesheet" href="factory.css?v=20261215-studio">
 </head>
 <body>
 <header class="factory-bar">
   <a class="back-link" href="./">← Back to Company Website</a>
   <div class="factory-brand"><span class="factory-mark" aria-hidden="true">✓</span><div><strong>SQPR Website Factory™</strong><small>Website &amp; funnel builder</small></div></div>
-  <div class="publish-actions"><button type="button" id="copy-html" class="btn secondary">Copy HTML Code</button><button type="button" id="download-html" class="btn primary">Download Production HTML <span aria-hidden="true">↓</span></button></div>
+  <div class="publish-actions"><button type="button" id="copy-html" class="btn secondary">Copy HTML Code</button><button type="button" id="download-html" class="btn secondary">Download HTML</button><button type="button" id="download-package" class="btn primary">Download Website ZIP <span aria-hidden="true">↓</span></button></div>
 </header>
+<div id="export-feedback" class="export-feedback" role="status" aria-live="polite" hidden><span id="feedback-message"></span><button type="button" id="dismiss-feedback" aria-label="Dismiss message">×</button></div>
 <main class="factory-layout">
   <section id="editor" class="editor" aria-labelledby="editor-title">
     <div class="editor-head"><div><h1 id="editor-title">Build a website.</h1><p>Select an industry, add your brand and preview your page in real time.</p></div><button class="btn secondary mobile-jump" type="button" id="view-preview">Preview →</button></div>
@@ -23,7 +24,35 @@
       <div class="section-heading"><h2>Color theme</h2></div>
       <div id="theme-list" class="theme-list" role="group" aria-label="Select a color theme"></div>
     </div>
+    <div class="editor-section project-section">
+      <div class="section-heading"><h2>Projects</h2></div>
+      <div class="project-controls"><button id="save-project" type="button" class="btn secondary">Save project</button><button id="backup-project" type="button" class="btn secondary">Export project</button></div>
+      <div class="project-controls"><label class="visually-hidden" for="saved-project">Saved local projects</label><select id="saved-project"><option value="">Saved local projects</option></select><button id="load-project" type="button" class="btn secondary">Open</button></div>
+      <label class="import-button">Import project file<input type="file" id="import-project" accept=".json,application/json"></label>
+      <p class="field-help">Saved projects stay on this device. Export a backup to move to another device.</p>
+    </div>
     <form id="site-editor" autocomplete="off" novalidate>
+      <details class="editor-section" open>
+        <summary><span>Design studio</span></summary>
+        <div class="fields">
+          <label for="siteMode">Website structure<select id="siteMode" data-key="siteMode"><option value="single">Single-page website</option><option value="multi">Multi-page website (Home, Services, About, Contact)</option></select></label>
+          <label for="layout">Layout style<select id="layout" data-key="layout"></select></label><p id="layout-description" class="field-help"></p>
+          <label for="font">Typography<select id="font" data-key="font"></select></label>
+          <label class="toggle-row" for="customPalette"><span><strong>Custom brand colors</strong><small>Choose your own background and accent. Readable text colors are selected automatically.</small></span><input type="checkbox" id="customPalette" data-key="customPalette" class="toggle"></label>
+          <div id="custom-colors" class="color-grid" hidden>
+            <label for="customBackground">Background<input id="customBackground" data-key="customBackground" type="color"></label>
+            <label for="customAccent">Accent<input id="customAccent" data-key="customAccent" type="color"></label>
+          </div>
+          <div class="asset-grid">
+            <label for="logo-upload">Business logo<input type="file" id="logo-upload" accept="image/png,image/jpeg,image/webp"></label><button id="remove-logo" class="text-button" type="button" hidden>Remove logo</button>
+            <img id="logo-thumb" class="asset-thumb" alt="Uploaded business logo" hidden>
+            <label for="hero-upload">Custom hero photograph<input type="file" id="hero-upload" accept="image/png,image/jpeg,image/webp"></label><button id="remove-hero" class="text-button" type="button" hidden>Use template photo</button>
+            <img id="hero-thumb" class="asset-thumb hero-thumb" alt="Uploaded hero photograph" hidden>
+          </div>
+          <label id="custom-alt-label" for="customPhotoAlt" hidden>Hero photo description (accessibility)<input id="customPhotoAlt" data-key="customPhotoAlt" maxlength="180" placeholder="Describe the relevant image content"></label>
+          <p class="field-help">Use images you own or have permission to use. Uploads are resized locally and embedded in exports.</p>
+        </div>
+      </details>
       <details class="editor-section" open>
         <summary><span>Brand &amp; hero</span></summary>
         <div class="fields">
@@ -34,7 +63,7 @@
           <label for="cta">Primary CTA button text<input id="cta" data-key="cta" maxlength="55"></label>
           <label for="ctaUrl">Primary CTA link<input id="ctaUrl" data-key="ctaUrl" placeholder="#contact or https://..." maxlength="500"></label>
           <p class="field-help">Use an HTTPS website, mailto:, tel:, or #contact, #services, #process or #faq.</p>
-          <label class="toggle-row" for="showImage"><span><strong>Template hero photo</strong><small>Embed the selected industry image in the exported file.</small></span><input type="checkbox" id="showImage" data-key="showImage" class="toggle"></label>
+          <label class="toggle-row" for="showImage"><span><strong>Show hero photo</strong><small>Embed the selected template or custom photo.</small></span><input type="checkbox" id="showImage" data-key="showImage" class="toggle"></label>
         </div>
       </details>
       <details class="editor-section" open>
@@ -85,12 +114,19 @@
         </div>
       </details>
     </form>
-    <div class="editor-footer"><p>Draft changes are stored only in this browser. Your website is downloaded as a single HTML file; no subscription is charged here.</p><button class="text-button" id="clear-draft" type="button">Clear saved draft</button></div>
+    <details class="editor-section" open>
+      <summary><span>Launch readiness</span></summary>
+      <div class="fields"><p class="field-help">Check the draft before delivering a client site. These are publishing checks, not a guarantee of conversion or regulatory compliance.</p><ul id="launch-checks" class="launch-checks" aria-live="polite"></ul>
+        <p class="field-help">Download the complete ZIP for a new static hosting project. Your host handles the domain and SSL. Configure analytics and lead delivery separately.</p>
+        <div class="publish-guides"><a href="https://developers.cloudflare.com/pages/get-started/direct-upload/" target="_blank" rel="noopener">Publish ZIP with Cloudflare</a><a href="https://developers.cloudflare.com/pages/how-to/web-analytics/" target="_blank" rel="noopener">Enable website analytics</a></div>
+      </div>
+    </details>
+    <div class="editor-footer"><p>Draft changes are stored only in this browser. Use HTML for a single-page site or ZIP for your complete single- or multi-page website. No hosting or subscription is charged here.</p><button class="text-button" id="clear-draft" type="button">Clear saved draft</button></div>
   </section>
   <section id="preview-section" class="preview-section" aria-labelledby="preview-title">
     <div class="preview-toolbar">
       <div><div class="preview-heading"><span class="online-dot" aria-hidden="true"></span><h2 id="preview-title">Live preview</h2></div><p id="viewport-caption">Desktop view · responsive canvas</p></div>
-      <div class="preview-tools"><button type="button" id="edit-site" class="btn secondary mobile-jump">← Edit</button><div class="view-switch" role="group" aria-label="Preview viewport"><button type="button" id="desktop-view" aria-pressed="true">Desktop</button><button type="button" id="phone-view" aria-pressed="false">Phone (390px)</button></div></div>
+      <div class="preview-tools"><label id="preview-page-label" hidden><span class="visually-hidden">Preview page</span><select id="preview-page" aria-label="Preview page"><option value="home">Home</option><option value="services">Services</option><option value="about">About</option><option value="contact">Contact</option></select></label><button type="button" id="edit-site" class="btn secondary mobile-jump">← Edit</button><div class="view-switch" role="group" aria-label="Preview viewport"><button type="button" id="desktop-view" aria-pressed="true">Desktop</button><button type="button" id="phone-view" aria-pressed="false">Phone (390px)</button></div></div>
     </div>
     <div id="preview-area" class="preview-area"><div id="preview-frame-wrap"><iframe id="preview-frame" title="Interactive generated website preview" sandbox="allow-scripts allow-forms" referrerpolicy="no-referrer"></iframe></div></div>
     <div class="preview-bottom">
@@ -99,10 +135,10 @@
     </div>
   </section>
 </main>
-<div id="export-feedback" class="export-feedback" role="status" aria-live="polite" hidden></div>
+
 <dialog id="confirm-dialog" aria-labelledby="confirm-title"><div class="confirm-body"><h2 id="confirm-title">Replace your draft?</h2><p id="confirm-message">Loading a preset replaces the current draft. Download or copy your work first if you want to keep it.</p><form method="dialog" class="confirm-buttons"><button class="btn secondary" value="cancel">Cancel</button><button class="btn primary" value="confirm">Continue</button></form></div></dialog>
 <dialog id="code-dialog" aria-labelledby="code-title"><div class="confirm-body"><h2 id="code-title">Copy production HTML</h2><p>Your browser blocked clipboard access. Select and copy the generated code below.</p><textarea id="manual-code" aria-label="Generated HTML code" readonly rows="13"></textarea><form method="dialog" class="confirm-buttons"><button class="btn primary">Close</button></form></div></dialog>
 <noscript>JavaScript is required for the builder. <a href="./">Return to SQPR Field Solutions™.</a></noscript>
-<script type="module" src="factory-ui.mjs"></script>
+<script type="module" src="factory-ui.mjs?v=20261215-studio"></script>
 </body>
 </html>

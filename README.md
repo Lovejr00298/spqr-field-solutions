@@ -22,3 +22,17 @@ CHROMIUM_PATH=/path/to/chromium python tests/factory-browser.py
 ```
 
 The browser suite covers the existing company sections, directory, five presets, theme and field edits, both preview sizes, download/copy, FAQ and lead form behavior, draft recovery, and the standalone export at 320, 390, 768 and 1440 pixels without sending a live lead.
+
+### Design Studio upgrade
+
+- Four layouts, five dependency-free type systems and customizable background/accent colors with automatically selected readable text and button foregrounds.
+- Upload real business logos and hero photographs (PNG, JPEG or WebP); images are compressed locally and embedded in exports. Local projects and portable JSON backups stay on the device, not a server.
+- Single-page HTML export is retained. Website ZIP contains actual linked Home, Services, About and Contact pages when multi-page mode is selected, or a single-page site otherwise. Includes deployment instructions and, given a valid published website URL, sitemap and robots files. Use a new static hosting project rather than replacing an existing production site.
+- Launch checks show content/contact readiness and links to Cloudflare publishing and analytics setup. No paid hosting, external tracking script, server-side lead database or multi-tenant account storage is activated automatically. A configured HTTPS form endpoint handles real lead submissions; preview never transmits them.
+- The app directory and original customer links are unchanged. The parent site, builder, and generated layouts use responsive wrapping rather than rigid text widths and fixed-height notification overlays.
+
+```sh
+node --test tests/factory.test.mjs
+CHROMIUM_PATH=/path/to/chromium python tests/factory-browser.py
+CHROMIUM_PATH=/path/to/chromium python tests/factory-studio.py
+```

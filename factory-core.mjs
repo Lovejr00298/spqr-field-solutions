@@ -1,3 +1,4 @@
+import {LAYOUTS,FONTS,PAGES,resolveTheme} from './factory-design.mjs';
 // SQPR Website Factory™. The generator creates portable, self-contained HTML.
 // All editable content is escaped; URL fields allow only explicitly supported schemes.
 const floridaMortgage='https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0045/Sections/0045.033.html';
@@ -11,7 +12,7 @@ export const THEMES={
 };
 const faq=(question,answer)=>({question,answer});
 const pair=(title,body)=>({title,body});
-const base={ctaUrl:'#contact',phone:'',email:'',area:'Your service area',websiteUrl:'',seoTitle:'',seoDescription:'',endpoint:'',leadForm:true,faqEnabled:true,privacyUrl:'',theme:'obsidian',showImage:true};
+const base={ctaUrl:'#contact',phone:'',email:'',area:'Your service area',websiteUrl:'',seoTitle:'',seoDescription:'',endpoint:'',leadForm:true,faqEnabled:true,privacyUrl:'',theme:'obsidian',showImage:true,layout:'split',font:'modern',siteMode:'single',customPalette:false,customBackground:'#0d1110',customAccent:'#c8f474',logoData:'',heroData:'',customPhotoAlt:''};
 export const PRESETS={
   surplus:{
     label:'Surplus funds & equity recovery',industry:'Surplus recovery',photo:'cover2.webp',photoAlt:'Residential neighborhood and property research context',
@@ -75,7 +76,9 @@ export const PRESETS={
 };
 export function preset(key='field'){
   const valid=Object.prototype.hasOwnProperty.call(PRESETS,key)?key:'field';
-  return structuredClone({...base,...PRESETS[valid],preset:valid});
+  const config=structuredClone({...base,...PRESETS[valid],preset:valid});
+  config.customBackground=THEMES[config.theme].bg;config.customAccent=THEMES[config.theme].accent;
+  return config;
 }
 export function escapeHTML(value=''){
   return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -120,6 +123,14 @@ const SITE_CSS=`
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 `;
 
+
+const DESIGN_CSS=`
+body{font-family:var(--body-font)}h1,h2,h3{font-family:var(--heading-font);line-height:1.16;letter-spacing:-.035em}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}.wrap,.nav-inner,.hero-copy,.site-brand>span:last-child,.nav-links,.hero-grid>*,.contact-grid>*,.faq-grid>*,.footer-top>*{min-width:0}.site-brand{max-width:min(310px,38%);overflow-wrap:anywhere}.site-brand>span:last-child{font-size:clamp(13px,1.45vw,17px);line-height:1.35}.brand-logo{width:clamp(48px,8vw,100px);height:48px;flex:0 0 auto;object-fit:contain;border-radius:5px}.label,.trust b,.card-num,.faq-list summary:after,.contact-info a,.legal a,.form-status{color:var(--text-accent)}.nav-links{flex-wrap:wrap;justify-content:flex-end}.hero-grid{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}.hero-noimage{grid-template-columns:minmax(0,1fr)}.btn,.foot-links a,.nav-links a{overflow-wrap:anywhere;min-width:0}.faq-list summary:after{flex:0 0 18px}.hero-photo{min-width:0}.hero-copy h1{overflow-wrap:anywhere;hyphens:auto}.hero-copy.long-headline h1,.layout-editorial .hero-copy.long-headline h1,.layout-compact .hero-copy.long-headline h1{font-size:clamp(32px,4.3vw,55px)}.foot-links{min-width:0;flex-wrap:wrap}.contact-form input,.contact-form textarea{min-width:0}.layout-editorial .hero{background:var(--surface)}.layout-editorial .hero-grid:not(.hero-noimage){grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}.layout-editorial .hero-photo{order:-1;aspect-ratio:1.18;border-radius:4px}.layout-editorial .hero-copy h1{font-size:clamp(40px,5.7vw,75px);font-weight:650}.layout-editorial .card,.layout-editorial .step{border-radius:3px}.layout-centered .hero-grid{grid-template-columns:minmax(0,1fr);max-width:1000px;text-align:center}.layout-centered .hero-copy .intro{margin-inline:auto}.layout-centered .hero-actions{justify-content:center}.layout-centered .hero-photo{aspect-ratio:2.5;min-height:0}.layout-centered .hero-copy{max-width:850px;margin-inline:auto}.layout-compact .hero{padding-block:clamp(32px,5vw,66px)}.layout-compact .hero-photo{aspect-ratio:1.5;min-height:0}.layout-compact .hero-copy h1{font-size:clamp(34px,4.9vw,60px)}.layout-compact .section{padding-block:clamp(36px,4vw,54px)}.layout-compact .hero-actions .btn{flex:1}.subpage-heading{padding-bottom:16px}.subpage-heading h1{margin-bottom:0}
+@media(max-width:900px){.nav-inner{min-height:66px;flex-wrap:wrap;gap:10px;padding-block:10px}.site-brand{max-width:calc(100% - 105px)}.menu-toggle{display:block;flex-shrink:0}.nav-links{display:none;flex-direction:column;align-items:stretch;width:100%;gap:3px;padding-block:8px}.nav-links.open{display:flex}.nav-links a{padding:10px;min-height:44px;border-top:1px solid var(--line)}.nav-links .btn{margin-top:5px}.site-nav{position:sticky;max-height:55dvh;overflow-y:auto}.layout-editorial .hero-photo{order:0}}
+@media(max-width:650px){.hero-grid,.layout-editorial .hero-grid:not(.hero-noimage){grid-template-columns:minmax(0,1fr)}.site-brand{max-width:calc(100% - 90px)}.hero-copy h1,.layout-editorial .hero-copy h1,.layout-compact .hero-copy h1{font-size:clamp(32px,9vw,48px);line-height:1.16}.hero-copy .intro{line-height:1.65}.trust{grid-template-columns:1fr;gap:0}.trust div,.trust div:first-child{border-left:0;border-bottom:1px solid var(--line);padding:12px 2px}.trust div:last-child{border-bottom:0}.trust b{font-size:18px}.trust span{font-size:13px}.layout-centered .hero-photo{aspect-ratio:1.6}.site-footer,.footer-top{overflow-wrap:anywhere}.hero-actions .btn{white-space:normal;max-width:100%}.site-brand>span:last-child{font-size:14px}}
+@media(max-width:350px){.wrap{width:calc(100% - 24px)}.brand-logo,.brand-mark{width:32px;height:32px;flex-basis:32px}.site-brand{gap:7px}.site-brand>span:last-child{font-size:12px}.hero-copy h1{font-size:32px}.card,.step,.contact-form{padding:15px}}
+`;
+
 // In exported HTML this function runs on the customer's domain, with no runtime dependencies.
 function siteRuntime(){
   const toggle=document.getElementById('menu-toggle');
@@ -134,6 +145,7 @@ function siteRuntime(){
       event.preventDefault();
       const href=link.getAttribute('href');
       if(href.startsWith('#'))document.getElementById(href.slice(1))?.scrollIntoView({block:'start'});
+      else {const page=link.dataset.previewPage;if(page)parent.postMessage({type:'sqpr-factory-page',page},'*');}
     });
   }
   const form=document.getElementById('lead-form');
@@ -152,39 +164,68 @@ function siteRuntime(){
   });
 }
 
-export function renderSite(c,{image='',preview=false}={}){
+export function renderSite(c,{image='',preview=false,multiPage=false,page='home'}={}){
   const E=escapeHTML;
-  const theme=THEMES[c.theme]||THEMES.obsidian;
+  const theme=resolveTheme(c,THEMES[c.theme]||THEMES.obsidian);
+  const layout=Object.hasOwn(LAYOUTS,c.layout)?c.layout:'split';
+  const fonts=FONTS[c.font]||FONTS.modern;
   const t=key=>E(clean(c[key]));
   const brand=t('brand')||'Your Company';
   const headline=t('headline')||'Your business headline';
-  const title=clean(c.seoTitle,clean(c.brand,'Your Company')+' | '+clean(c.tagline,'Business services'));
+  if(!Object.hasOwn(PAGES,page))page='home';
+  const pageLabel={home:'Home',services:'Services',about:'About',contact:'Contact'}[page];
+  const title=(multiPage&&page!=='home'?pageLabel+' | ':'')+clean(c.seoTitle,clean(c.brand,'Your Company')+' | '+clean(c.tagline,'Business services'));
   const description=clean(c.seoDescription,clean(c.subheadline,'Learn about our services and request a consultation.'));
   const cta=E(clean(c.cta,'Contact us'));
-  const primary=E(safeUrl(c.ctaUrl));
-  const domain=httpsEndpoint(c.websiteUrl);
+  const pageLink=(key,anchor='')=>multiPage?(page===key?'#'+(anchor||'main'):PAGES[key]+(anchor?'#'+anchor:'')):'#'+(anchor||'main');
+  const hrefFor=value=>{const href=safeUrl(value);if(!multiPage||!href.startsWith('#'))return href;const targets={'#main':'home','#services':'services','#process':'about','#faq':'about','#contact':'contact'};return pageLink(targets[href]||'contact',href.slice(1));};
+  const primary=E(hrefFor(c.ctaUrl));
+  let domain=httpsEndpoint(c.websiteUrl);
+  if(multiPage && domain){try{domain=new URL(PAGES[page],domain.endsWith('/')?domain:domain+'/').href}catch{domain=''}}
   const privacy=httpsEndpoint(c.privacyUrl);
   const email=validEmail(c.email)?String(c.email).trim():'';
   const tel=phoneUrl(c.phone);
   const endpoint=httpsEndpoint(c.endpoint);
   const photo=Boolean(c.showImage&&validImage(image));
+  const logo=validImage(c.logoData)?c.logoData:'';
   const currentYear=new Date().getFullYear();
-  const colorVars=':root{color-scheme:'+theme.scheme+';'+Object.entries(theme).filter(([k])=>!['name','scheme'].includes(k)).map(([k,v])=>'--'+k.replace(/([A-Z])/g,'-$1').toLowerCase()+':'+v).join(';')+'}';
+  const colorVars=':root{color-scheme:'+theme.scheme+';'+Object.entries(theme).filter(([k])=>!['name','scheme'].includes(k)).map(([k,v])=>'--'+k.replace(/([A-Z])/g,'-$1').toLowerCase()+':'+v).join(';')+';--body-font:'+fonts.body+';--heading-font:'+fonts.heading+';--text-accent:'+(theme.textAccent||theme.accent)+'}';
   const initials=E(clean(c.brand,'Your Company').split(/\s+/).slice(0,2).map(w=>w[0]?.toUpperCase()||'').join('').slice(0,2));
   const contentPairs=(rows,cls,number)=>rows.slice(0,3).map((r,i)=>'<div class="'+cls+'"><span class="'+cls+'-num">'+number(i)+'</span><h3>'+E(r.title)+'</h3><p>'+E(r.body)+'</p></div>').join('');
   const contactLinks=(email?'<a href="mailto:'+E(email)+'">'+E(email)+'</a>':'')+(tel?'<a href="'+E(tel)+'">'+t('phone')+'</a>':'');
-  const faqNav=c.faqEnabled?'<a href="#faq">FAQ</a>':'';
+  const faqNav=c.faqEnabled?'<a href="'+pageLink('about','faq')+'">FAQ</a>':'';
   const faqSection=c.faqEnabled?'<section id="faq" class="section"><div class="wrap faq-grid"><div class="section-head"><p class="label">Common questions</p><h2>Frequently asked questions</h2><p>Know what to expect before starting the conversation.</p></div><div class="faq-list">'+c.faqs.map(q=>'<details><summary>'+E(q.question)+'</summary><p>'+E(q.answer)+'</p></details>').join('')+'</div></div></section>':'';
   const leadMode=endpoint?'post':'email';
   const form=c.leadForm?'<form class="contact-form" id="lead-form" '+(!preview&&endpoint?'action="'+E(endpoint)+'" method="post"':'')+' data-preview="'+String(preview)+'" data-email="'+E(email)+'" data-delivery="'+leadMode+'" data-subject="'+E('Business inquiry · '+clean(c.brand,'Your Company'))+'"><div class="form-row"><label>Full name<input name="name" autocomplete="name" maxlength="100" required></label><label>Phone<input name="phone" type="tel" autocomplete="tel" maxlength="30"></label></div><label>Email<input name="email" type="email" autocomplete="email" maxlength="160" required></label><label>'+E(clean(c.inquiryLabel,'Property or service inquiry'))+'<textarea name="inquiry" rows="4" maxlength="1200" required></textarea></label><label class="consent"><input type="checkbox" name="contact_consent" value="yes" required><span>I agree to be contacted about this inquiry. I have not included sensitive information.</span></label><button class="btn" type="submit">'+(endpoint?'Send inquiry':'Prepare inquiry email')+'</button><p class="delivery-note">'+(preview?'Preview only. No data is sent.':endpoint?'This form sends the inquiry to the business’s configured form provider.':email?'Opens your email app so you can review and send the inquiry.':'Contact email or form endpoint has not been configured.')+'</p><p class="form-status" id="form-status" role="status" aria-live="polite"></p></form>':'';
   const disclosure=E(clean(c.disclosure,'Confirm current business terms, licensing and privacy disclosures before publication.'));
   const statutory=c.statutory?'<p class="legal">Florida references: <a href="'+floridaMortgage+'" target="_blank" rel="noopener">Fla. Stat. §45.033 — foreclosure surplus assignments</a> · <a href="'+floridaTax+'" target="_blank" rel="noopener">Fla. Stat. §197.582 — tax-deed proceeds</a>.</p>':'';
-  return '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="'+theme.scheme+'"><meta name="theme-color" content="'+theme.bg+'"><title>'+E(title)+'</title><meta name="description" content="'+E(description)+'"><meta property="og:title" content="'+E(title)+'"><meta property="og:description" content="'+E(description)+'"><meta property="og:type" content="website"><meta property="og:site_name" content="'+brand+'">'+(domain?'<link rel="canonical" href="'+E(domain)+'"><meta property="og:url" content="'+E(domain)+'">':'')+'<meta name="twitter:card" content="summary"><style>'+colorVars+SITE_CSS+'</style></head><body data-preview="'+String(preview)+'"><a class="skip" href="#main">Skip to content</a>'+
-'<header class="site-nav"><div class="wrap nav-inner"><a class="site-brand" href="#main"><span class="brand-mark" aria-hidden="true">'+initials+'</span><span>'+brand+'</span></a><button id="menu-toggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button><nav id="nav-links" class="nav-links" aria-label="Main navigation"><a href="#services">Services</a><a href="#process">How it works</a>'+faqNav+'<a class="btn" href="'+primary+'">'+cta+'</a></nav></div></header>'+
-'<main id="main"><section class="hero"><div class="wrap hero-grid '+(!photo?'hero-noimage':'')+'"><div class="hero-copy"><p class="label">'+t('tagline')+'</p><h1>'+headline+'</h1><p class="intro">'+t('subheadline')+'</p><div class="hero-actions"><a class="btn" href="'+primary+'">'+cta+' <span aria-hidden="true">→</span></a><a class="btn secondary" href="#process">How it works</a></div></div>'+(photo?'<div class="hero-photo"><img src="'+image+'" alt="'+t('photoAlt')+'" width="800" height="800"></div>':'')+'</div></section>'+
-'<div class="wrap trust" aria-label="Business highlights">'+c.metrics.slice(0,3).map(m=>'<div><b>'+E(m.title)+'</b><span>'+E(m.body)+'</span></div>').join('')+'</div>'+
-'<section class="section" id="services"><div class="wrap"><div class="section-head"><p class="label">Our services</p><h2>What we can help you with</h2></div><div class="cards">'+contentPairs(c.pillars,'card',i=>String(i+1).padStart(2,'0'))+'</div></div></section>'+
-'<section class="section steps-wrap" id="process"><div class="wrap"><div class="section-head"><p class="label">A clear process</p><h2>How it works</h2></div><div class="steps">'+contentPairs(c.steps,'step',i=>String(i+1))+'</div></div></section>'+faqSection+
-'<section class="section contact" id="contact"><div class="wrap contact-grid"><div class="contact-info"><p class="label">Get in touch</p><h2>'+E(clean(c.formTitle,'Talk to us'))+'</h2><p class="muted">'+t('formText')+'</p>'+(c.area?'<p class="muted">Service area: '+t('area')+'</p>':'')+contactLinks+'</div>'+(c.leadForm?form:'<div><p class="muted">Use the published contact details or primary contact link to discuss your inquiry.</p>'+(primary!=='#contact'?'<a class="btn" href="'+primary+'">'+cta+'</a>':(tel?'<a class="btn" href="'+E(tel)+'">Call us</a>':email?'<a class="btn" href="mailto:'+E(email)+'">Email us</a>':''))+'</div>')+'</div></section></main>'+
-'<footer class="site-footer"><div class="wrap"><div class="footer-top"><div><strong>'+brand+'</strong><p class="muted">'+t('tagline')+'</p></div><div class="foot-links"><a href="#services">Services</a><a href="#process">Process</a><a href="#contact">Contact</a>'+(privacy?'<a href="'+E(privacy)+'">Privacy policy</a>':'')+'</div></div><p class="legal">'+disclosure+'</p>'+statutory+'<div class="footer-bottom">© '+currentYear+' '+brand+'. All rights reserved.</div></div></footer><script>('+siteRuntime.toString()+')();<'+ '/script></body></html>';
+  const head='<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="'+theme.scheme+'"><meta name="theme-color" content="'+theme.bg+'"><title>'+E(title)+'</title><meta name="description" content="'+E(description)+'"><meta property="og:title" content="'+E(title)+'"><meta property="og:description" content="'+E(description)+'"><meta property="og:type" content="website"><meta property="og:site_name" content="'+brand+'">'+(domain?'<link rel="canonical" href="'+E(domain)+'"><meta property="og:url" content="'+E(domain)+'">':'')+'<meta name="twitter:card" content="summary"><style>'+colorVars+SITE_CSS+DESIGN_CSS+'</style>'+(logo?'<link rel="icon" href="'+logo+'">':'')+'</head><body class="layout-'+layout+'" data-preview="'+String(preview)+'"><a class="skip" href="#main">Skip to content</a>';
+  const navLink=(key,label,anchor='')=>'<a href="'+E(pageLink(key,anchor))+'"'+(multiPage&&preview?' data-preview-page="'+key+'"':'')+'>'+label+'</a>';
+  const mainCTA=(safeUrl(c.ctaUrl).startsWith('#')&&multiPage&&preview?' data-preview-page="'+({'#main':'home','#services':'services','#process':'about','#faq':'about','#contact':'contact'}[safeUrl(c.ctaUrl)]||'contact')+'"':'');
+  const navigation='<header class="site-nav"><div class="wrap nav-inner"><a class="site-brand" href="'+pageLink('home','main')+'"'+(multiPage&&preview?' data-preview-page="home"':'')+'>'+(logo?'<img class="brand-logo" src="'+logo+'" alt="" width="48" height="48">':'<span class="brand-mark" aria-hidden="true">'+initials+'</span>')+'<span>'+brand+'</span></a><button id="menu-toggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button><nav id="nav-links" class="nav-links" aria-label="Main navigation">'+(multiPage?navLink('home','Home','main'):'')+navLink('services','Services','services')+navLink('about',multiPage?'About':'How it works','process')+(multiPage?navLink('contact','Contact','contact'):faqNav)+'<a class="btn" href="'+primary+'"'+mainCTA+'>'+cta+'</a></nav></div></header>';
+  const heroSection='<section class="hero"><div class="wrap hero-grid '+(!photo?'hero-noimage':'')+'"><div class="hero-copy '+(clean(c.headline).length>95?'long-headline':'')+'"><p class="label">'+t('tagline')+'</p><h1>'+headline+'</h1><p class="intro">'+t('subheadline')+'</p><div class="hero-actions"><a class="btn" href="'+primary+'"'+mainCTA+'>'+cta+' <span aria-hidden="true">→</span></a><a class="btn secondary" href="'+pageLink('about','process')+'"'+(multiPage&&preview?' data-preview-page="about"':'')+'>How it works</a></div></div>'+(photo?'<div class="hero-photo"><img src="'+image+'" alt="'+(c.heroData?E(clean(c.customPhotoAlt,'Company photograph')):t('photoAlt'))+'" width="800" height="800"></div>':'')+'</div></section>';
+  const trustSection='<div class="wrap trust" aria-label="Business highlights">'+c.metrics.slice(0,3).map(m=>'<div><b>'+E(m.title)+'</b><span>'+E(m.body)+'</span></div>').join('')+'</div>';
+  const servicesSection='<section class="section" id="services"><div class="wrap"><div class="section-head"><p class="label">Our services</p><h2>What we can help you with</h2></div><div class="cards">'+contentPairs(c.pillars,'card',i=>String(i+1).padStart(2,'0'))+'</div></div></section>';
+  const processSection='<section class="section steps-wrap" id="process"><div class="wrap"><div class="section-head"><p class="label">A clear process</p><h2>How it works</h2></div><div class="steps">'+contentPairs(c.steps,'step',i=>String(i+1))+'</div></div></section>'+faqSection;
+  const contactSection='<section class="section contact" id="contact"><div class="wrap contact-grid"><div class="contact-info"><p class="label">Get in touch</p><h2>'+E(clean(c.formTitle,'Talk to us'))+'</h2><p class="muted">'+t('formText')+'</p>'+(c.area?'<p class="muted">Service area: '+t('area')+'</p>':'')+contactLinks+'</div>'+(c.leadForm?form:'<div><p class="muted">Use the published contact details or primary contact link to discuss your inquiry.</p>'+(primary!=='#contact'?'<a class="btn" href="'+primary+'">'+cta+'</a>':(tel?'<a class="btn" href="'+E(tel)+'">Call us</a>':email?'<a class="btn" href="mailto:'+E(email)+'">Email us</a>':''))+'</div>')+'</div></section>';
+  const footer='<footer class="site-footer"><div class="wrap"><div class="footer-top"><div><strong>'+brand+'</strong><p class="muted">'+t('tagline')+'</p></div><div class="foot-links">'+navLink('services','Services','services')+navLink('about','Process','process')+navLink('contact','Contact','contact')+''+(privacy?'<a href="'+E(privacy)+'">Privacy policy</a>':'')+'</div></div><p class="legal">'+disclosure+'</p>'+statutory+'<div class="footer-bottom">© '+currentYear+' '+brand+'. All rights reserved.</div></div></footer><script>('+siteRuntime.toString()+')();<'+ '/script></body></html>';
+  const introPage=page==='home'?'':'<section class="section subpage-heading"><div class="wrap"><p class="label">'+brand+'</p><h1>'+E(pageLabel)+'</h1></div></section>';
+  const body=multiPage?({home:heroSection+trustSection+'<section class="section"><div class="wrap"><h2>Explore our services</h2><p class="muted">'+t('subheadline')+'</p><a class="btn" href="'+pageLink('services','services')+'"'+(preview?' data-preview-page="services"':'')+'>View services</a></div></section>',services:introPage+servicesSection,about:introPage+processSection,contact:introPage+contactSection}[page]):heroSection+trustSection+servicesSection+processSection+contactSection;
+  return head+navigation+'<main id="main">'+body+'</main>'+footer;
+}
+
+// Package contains real linked pages, not duplicate placeholders. Single-file
+// download remains available independently from the deployment package.
+export function renderPackage(c,{image=''}={}){
+  const multi=c.siteMode==='multi';
+  const pages=multi?Object.keys(PAGES):['home'];
+  const out=Object.fromEntries(pages.map(page=>[PAGES[page],renderSite(c,{image,multiPage:multi,page})]));
+  const website=httpsEndpoint(c.websiteUrl);
+  if(website){
+    const urls=pages.map(page=>multi?new URL(PAGES[page],website.endsWith('/')?website:website+'/').href:website);
+    out['sitemap.xml']='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.map(url=>'<url><loc>'+escapeHTML(url)+'</loc></url>').join('')+'</urlset>';
+    out['robots.txt']='User-agent: *\nAllow: /\nSitemap: '+new URL('sitemap.xml',website.endsWith('/')?website:website+'/').href+'\n';
+  }
+  out['DEPLOY.txt']='Website package for '+clean(c.brand,'Your Company')+'\n\nUpload the ZIP or its extracted files to a new static hosting project, with index.html at the root. Cloudflare Pages Direct Upload accepts a static archive. Configure your custom domain in the host and verify the existing DNS before changing records.\n\n'+(httpsEndpoint(c.endpoint)?'Lead form: HTTPS POST to your configured provider; verify delivery and acknowledgement before publishing.':'Lead form: opens the visitor’s email app; no automatic delivery or lead database. Configure a form provider if needed.')+'\nPublish your business’s approved disclosures and privacy notice. Verify all content and contact links. No third-party tracking is included. Cloudflare Pages can enable Web Analytics after deployment in the project Metrics settings. See https://developers.cloudflare.com/pages/how-to/web-analytics/. For ZIP deployment, see https://developers.cloudflare.com/pages/get-started/direct-upload/.\n';
+  return out;
 }

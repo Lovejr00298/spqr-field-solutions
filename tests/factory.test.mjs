@@ -48,3 +48,33 @@ test('validate production exports and provide distinct legal disclosures',()=>{
  assert.ok(renderSite(c).includes('§45.033'));assert.ok(renderSite(c).includes('§197.582'));
  const health=preset('health');assert.ok(renderSite(health).includes('Do not submit protected health information'));
 });
+
+test('custom palette, typography and layouts are safe and responsive',async()=>{
+ const {LAYOUTS,FONTS,resolveTheme,contrast}=await import('../factory-design.mjs');
+ const c=preset('field');c.customPalette=true;c.customBackground='#777777';c.customAccent='#777777';c.layout='editorial';c.font='executive';
+ const t=resolveTheme(c,THEMES.obsidian);
+ assert.equal(t.bg,'#777777');assert.ok(contrast(t.accent,t.onAccent)>=4.5);
+ assert.ok(contrast(t.bg,t.ink)>=4.5);
+ const html=renderSite(c);assert.ok(html.includes('class="layout-editorial"'));assert.ok(html.includes('--heading-font:Georgia'));assert.ok(html.includes('--accent:#777777'));
+ c.customBackground='red;}body{display:none';c.font='";};';c.layout='"><script>';
+ assert.ok(!renderSite(c).includes('red;}body'));assert.ok(!renderSite(c).includes('class="layout-"><script>'));
+ assert.equal(Object.keys(LAYOUTS).length,4);assert.equal(Object.keys(FONTS).length,5);
+});
+
+test('multi-page package links and canonical SEO work without runtime dependencies',async()=>{
+ const {renderPackage}=await import('../factory-core.mjs');const {zipFiles,crc32}=await import('../factory-design.mjs');
+ const c=preset('surplus');c.siteMode='multi';c.websiteUrl='https://example.invalid/';c.email='owner@example.invalid';c.logoData='data:image/png;base64,AAAA';
+ const files=renderPackage(c,{image:'data:image/webp;base64,AAAA'});
+ assert.deepEqual(Object.keys(files),['index.html','services.html','about.html','contact.html','sitemap.xml','robots.txt','DEPLOY.txt']);
+ assert.match(files['index.html'],/href="contact.html#contact"/);
+ assert.match(files['services.html'],/id="services"/);
+ assert.match(files['about.html'],/id="faq"/);
+ assert.match(files['contact.html'],/id="lead-form"/);
+ assert.ok(!files['index.html'].includes('id="lead-form"'));
+ assert.match(files['services.html'],/rel="canonical" href="https:\/\/example.invalid\/services.html"/);
+ assert.match(files['index.html'],/class="brand-logo"/);
+ assert.match(files['sitemap.xml'],/contact.html/);
+ const zip=new Uint8Array(await zipFiles(files).arrayBuffer());assert.equal(new DataView(zip.buffer).getUint32(0,true),0x04034b50);assert.equal(new DataView(zip.buffer).getUint32(zip.length-22,true),0x06054b50);
+ assert.equal(crc32(new TextEncoder().encode('123456789')),0xcbf43926);
+ c.siteMode='single';assert.ok(renderPackage(c)['index.html'].includes('id="lead-form"'));
+});
