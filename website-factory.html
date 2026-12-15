@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d1110"><meta name="description" content="Create a responsive, white-label business website with SQPR Website Factory™. Choose a template, customize and download standalone HTML.">
+<title>SQPR Website Factory™ | Build your website</title>
+<link rel="stylesheet" href="factory.css">
+</head>
+<body>
+<header class="factory-bar">
+  <a class="back-link" href="./">← Back to Company Website</a>
+  <div class="factory-brand"><span class="factory-mark" aria-hidden="true">✓</span><div><strong>SQPR Website Factory™</strong><small>Website &amp; funnel builder</small></div></div>
+  <div class="publish-actions"><button type="button" id="copy-html" class="btn secondary">Copy HTML Code</button><button type="button" id="download-html" class="btn primary">Download Production HTML <span aria-hidden="true">↓</span></button></div>
+</header>
+<main class="factory-layout">
+  <section id="editor" class="editor" aria-labelledby="editor-title">
+    <div class="editor-head"><div><h1 id="editor-title">Build a website.</h1><p>Select an industry, add your brand and preview your page in real time.</p></div><button class="btn secondary mobile-jump" type="button" id="view-preview">Preview →</button></div>
+    <div class="editor-section preset-section">
+      <div class="section-heading"><h2>Industry template</h2><button type="button" id="reset-preset" class="text-button">Reset template</button></div>
+      <div id="preset-list" class="preset-list" role="group" aria-label="Load an industry template"></div>
+    </div>
+    <div class="editor-section">
+      <div class="section-heading"><h2>Color theme</h2></div>
+      <div id="theme-list" class="theme-list" role="group" aria-label="Select a color theme"></div>
+    </div>
+    <form id="site-editor" autocomplete="off" novalidate>
+      <details class="editor-section" open>
+        <summary><span>Brand &amp; hero</span></summary>
+        <div class="fields">
+          <label for="brand">Brand / company name<input id="brand" data-key="brand" maxlength="120" required></label>
+          <label for="tagline">Tagline<input id="tagline" data-key="tagline" maxlength="150"></label>
+          <label for="headline">Hero headline<textarea id="headline" data-key="headline" rows="3" maxlength="220" required></textarea></label>
+          <label for="subheadline">Hero subheadline<textarea id="subheadline" data-key="subheadline" rows="3" maxlength="450"></textarea></label>
+          <label for="cta">Primary CTA button text<input id="cta" data-key="cta" maxlength="55"></label>
+          <label for="ctaUrl">Primary CTA link<input id="ctaUrl" data-key="ctaUrl" placeholder="#contact or https://..." maxlength="500"></label>
+          <p class="field-help">Use an HTTPS website, mailto:, tel:, or #contact, #services, #process or #faq.</p>
+          <label class="toggle-row" for="showImage"><span><strong>Template hero photo</strong><small>Embed the selected industry image in the exported file.</small></span><input type="checkbox" id="showImage" data-key="showImage" class="toggle"></label>
+        </div>
+      </details>
+      <details class="editor-section" open>
+        <summary><span>Contact &amp; service area</span></summary>
+        <div class="fields">
+          <label for="phone">Contact phone<input id="phone" data-key="phone" type="tel" placeholder="+1 (863) 555-0100" maxlength="40"></label>
+          <label for="email">Contact email<input id="email" data-key="email" type="email" placeholder="you@yourcompany.com" maxlength="160"></label>
+          <label for="area">Service area / states<input id="area" data-key="area" maxlength="180"></label>
+          <p class="field-help">Enter your business details. No SQPR customer email or phone is inserted automatically.</p>
+        </div>
+      </details>
+      <details class="editor-section">
+        <summary><span>3 service / feature pillars</span></summary>
+        <div class="fields" id="pillar-fields"></div>
+      </details>
+      <details class="editor-section">
+        <summary><span>Trust metrics &amp; highlights</span></summary>
+        <div class="fields"><p class="field-help">Use factual highlights only. The templates do not invent reviews, claims or success figures.</p><div id="metric-fields"></div></div>
+      </details>
+      <details class="editor-section">
+        <summary><span>3-step process</span></summary>
+        <div class="fields" id="step-fields"></div>
+      </details>
+      <details class="editor-section" open>
+        <summary><span>Lead capture &amp; FAQ</span></summary>
+        <div class="fields">
+          <label class="toggle-row" for="leadForm"><span><strong>Lead capture form</strong><small>Name, phone, email and inquiry.</small></span><input type="checkbox" id="leadForm" data-key="leadForm" class="toggle"></label>
+          <div id="lead-settings">
+            <label for="formTitle">Consultation heading<input id="formTitle" data-key="formTitle" maxlength="130"></label>
+            <label for="formText">Consultation instructions<textarea id="formText" data-key="formText" rows="3" maxlength="500"></textarea></label>
+            <label for="inquiryLabel">Inquiry field label<input id="inquiryLabel" data-key="inquiryLabel" maxlength="90"></label>
+            <label for="endpoint">HTTPS lead form endpoint (optional)<input id="endpoint" data-key="endpoint" type="url" placeholder="https://your-form-provider.example/..." maxlength="500"></label>
+            <p class="field-help">Leave blank to prepare an email draft to your contact email. For automatic lead delivery, supply a form-provider endpoint that accepts these fields. Test delivery with that provider before publishing.</p>
+          </div>
+          <label class="toggle-row" for="faqEnabled"><span><strong>Interactive FAQ accordion</strong><small>Show the template’s questions and answers.</small></span><input type="checkbox" id="faqEnabled" data-key="faqEnabled" class="toggle"></label>
+          <div id="faq-fields"></div>
+        </div>
+      </details>
+      <details class="editor-section">
+        <summary><span>SEO, disclosures &amp; privacy</span></summary>
+        <div class="fields">
+          <label for="seoTitle">SEO title (optional)<input id="seoTitle" data-key="seoTitle" maxlength="90" placeholder="Defaults to company and tagline"></label>
+          <label for="seoDescription">SEO / Open Graph description (optional)<textarea id="seoDescription" data-key="seoDescription" maxlength="320" rows="3" placeholder="Defaults to your subheadline"></textarea></label>
+          <label for="websiteUrl">Published website URL (optional)<input id="websiteUrl" data-key="websiteUrl" type="url" placeholder="https://yourcompany.com/" maxlength="500"></label>
+          <label for="privacyUrl">Your privacy policy URL (optional)<input id="privacyUrl" data-key="privacyUrl" type="url" placeholder="https://yourcompany.com/privacy" maxlength="500"></label>
+          <label for="disclosure">Business / jurisdiction disclosure<textarea id="disclosure" data-key="disclosure" rows="5" maxlength="2000"></textarea></label>
+          <p class="field-help">Template disclosures are starting points, not legal review or certification. Verify your business's requirements before publishing.</p>
+        </div>
+      </details>
+    </form>
+    <div class="editor-footer"><p>Draft changes are stored only in this browser. Your website is downloaded as a single HTML file; no subscription is charged here.</p><button class="text-button" id="clear-draft" type="button">Clear saved draft</button></div>
+  </section>
+  <section id="preview-section" class="preview-section" aria-labelledby="preview-title">
+    <div class="preview-toolbar">
+      <div><div class="preview-heading"><span class="online-dot" aria-hidden="true"></span><h2 id="preview-title">Live preview</h2></div><p id="viewport-caption">Desktop view · responsive canvas</p></div>
+      <div class="preview-tools"><button type="button" id="edit-site" class="btn secondary mobile-jump">← Edit</button><div class="view-switch" role="group" aria-label="Preview viewport"><button type="button" id="desktop-view" aria-pressed="true">Desktop</button><button type="button" id="phone-view" aria-pressed="false">Phone (390px)</button></div></div>
+    </div>
+    <div id="preview-area" class="preview-area"><div id="preview-frame-wrap"><iframe id="preview-frame" title="Interactive generated website preview" sandbox="allow-scripts allow-forms" referrerpolicy="no-referrer"></iframe></div></div>
+    <div class="preview-bottom">
+      <span id="preview-status" role="status" aria-live="polite">Building your preview…</span>
+      <span>Preview forms never send data.</span>
+    </div>
+  </section>
+</main>
+<div id="export-feedback" class="export-feedback" role="status" aria-live="polite" hidden></div>
+<dialog id="confirm-dialog" aria-labelledby="confirm-title"><div class="confirm-body"><h2 id="confirm-title">Replace your draft?</h2><p id="confirm-message">Loading a preset replaces the current draft. Download or copy your work first if you want to keep it.</p><form method="dialog" class="confirm-buttons"><button class="btn secondary" value="cancel">Cancel</button><button class="btn primary" value="confirm">Continue</button></form></div></dialog>
+<dialog id="code-dialog" aria-labelledby="code-title"><div class="confirm-body"><h2 id="code-title">Copy production HTML</h2><p>Your browser blocked clipboard access. Select and copy the generated code below.</p><textarea id="manual-code" aria-label="Generated HTML code" readonly rows="13"></textarea><form method="dialog" class="confirm-buttons"><button class="btn primary">Close</button></form></div></dialog>
+<noscript>JavaScript is required for the builder. <a href="./">Return to SQPR Field Solutions™.</a></noscript>
+<script type="module" src="factory-ui.mjs"></script>
+</body>
+</html>

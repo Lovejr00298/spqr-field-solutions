@@ -4,9 +4,16 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SQPR Field Solutions™ | Field verification, healthcare logistics & real estate services</title>
 <meta name="description" content="SQPR Field Solutions™ builds field verification apps, healthcare logistics tools, and real estate research services.">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20261215-factory">
 </head>
 <body>
+<section class="owner-strip" aria-label="Owner workspace">
+  <div class="wrap owner-strip-main">
+    <span class="owner-label"><span class="owner-dot" aria-hidden="true"></span> Owner workspace</span>
+    <a class="owner-factory" href="website-factory.html">Website Factory™ <span aria-hidden="true">→</span></a>
+  </div>
+  <div class="owner-strip-secondary"><div class="wrap"><button id="open-app-directory" class="owner-directory" type="button" aria-haspopup="dialog">Open app directory <span aria-hidden="true">→</span></button></div></div>
+</section>
 <header class="bar">
 <div class="wrap nav"><a class="brand" href="#top"><span class="mark" aria-hidden="true">✓</span><span>SQPR FIELD SOLUTIONS™</span></a><nav aria-label="Main"><a href="#field">Field services</a><a href="#health">Healthcare</a><a href="#real">Real estate</a></nav><a class="inquire" href="#access">Customer access <span>↗</span></a></div></header>
 <main id="top">
@@ -119,6 +126,27 @@ show(0)
 <a href="mailto:info@proverifyfield.com">info@proverifyfield.com</a></form></section>
 </main>
 <footer><div class="wrap footer"><span>© SQPR FIELD SOLUTIONS LLC</span><span>Based in Central Florida</span><a href="#top">Back to top ↑</a></div></footer>
+<dialog id="app-directory" aria-labelledby="directory-title">
+  <div class="directory-head"><div><p class="eyebrow">SQPR ecosystem</p><h2 id="directory-title">App directory</h2><p class="directory-intro">Open your application or request access to a pilot. Each app retains its own sign-in.</p></div><form method="dialog"><button class="directory-close" aria-label="Close app directory">×</button></form></div>
+  <div class="directory-scroll">
+    <section class="directory-group"><h3>Real estate</h3>
+      <a class="directory-entry" href="https://realdeals.proverifyfield.com/" target="_blank" rel="noopener"><span><strong>SQPR EquitySurplusPro™</strong><small>Surplus funds, property research and off-market leads</small></span><span class="directory-action">Launch ↗</span></a>
+    </section>
+    <section class="directory-group"><h3>Field services</h3>
+      <a class="directory-entry" href="https://pilot.proverifyfield.com" target="_blank" rel="noopener"><span><strong>ProVerifyField™ Core Engine</strong><small>Authorized SQPR pilot portal · inspections and release gates</small></span><span class="directory-action">Open portal ↗</span></a>
+      <a class="directory-entry" href="https://app.proverifyfield.com" target="_blank" rel="noopener"><span><strong>MakeReadyProVerify™</strong><small>Utility pole inspections</small></span><span class="directory-action">Launch ↗</span></a>
+      <a class="directory-entry" href="https://buildoutproverify.proverifyfield.com" target="_blank" rel="noopener"><span><strong>BuildOutProVerify™</strong><small>Construction closeout and field evidence</small></span><span class="directory-action">Launch ↗</span></a>
+      <a class="directory-entry" href="#contact" data-request="RoofRepairVerify™" data-directory-inquiry><span><strong>RoofRepairVerify™</strong><small>Roof repair documentation · request pilot access</small></span><span class="directory-action">Request →</span></a>
+      <a class="directory-entry" href="#contact" data-request="TrackProVerify™" data-directory-inquiry><span><strong>TrackProVerify™</strong><small>Railroad work verification · request pilot access</small></span><span class="directory-action">Request →</span></a>
+      <a class="directory-entry" href="https://wateropspro.proverifyfield.com" target="_blank" rel="noopener"><span><strong>WaterOpsPro™</strong><small>Water and wastewater operations</small></span><span class="directory-action">Launch ↗</span></a>
+    </section>
+    <section class="directory-group"><h3>Healthcare</h3>
+      <a class="directory-entry" href="#contact" data-choice="health" data-directory-inquiry><span><strong>ClearPathHealth™</strong><small>Healthcare logistics and chain of custody · in development</small></span><span class="directory-action">Request →</span></a>
+    </section>
+    <p class="directory-note">For a pilot without a published direct link, request an invitation; no private access is granted by this directory.</p>
+  </div>
+</dialog>
+<script src="directory.js" defer></script>
 <script>
 const service = document.querySelector('#service')
 const requests=new Set()

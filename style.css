@@ -107,3 +107,32 @@ body:has(dialog[open]){overflow:hidden}
 @media (max-width: 600px) {
   .workspace { justify-content: space-between }
 }
+
+/* Owner utility strip and product directory — scoped so the existing site stays intact. */
+.owner-strip{background:#090e0b;border-bottom:1px solid var(--line);font-size:13px}
+.owner-strip-main{min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.owner-label{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-weight:600}
+.owner-dot{width:8px;height:8px;border-radius:50%;background:var(--lime);box-shadow:0 0 10px #c8f47466}
+.owner-factory{display:inline-flex;align-items:center;gap:10px;background:var(--lime);color:#11180d;font-weight:800;border-radius:5px;padding:8px 14px;min-height:36px;line-height:1.2;text-align:center}
+.owner-factory:hover{background:#e0ffac}
+.owner-strip-secondary{border-top:1px solid #1c2820}
+.owner-strip-secondary .wrap{display:flex;justify-content:flex-end}
+.owner-directory{background:none;border:0;color:var(--lime);font:inherit;font-weight:700;cursor:pointer;padding:9px 0;min-height:39px}
+.owner-directory:hover{text-decoration:underline}
+.owner-directory:focus-visible,.directory-close:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+#app-directory{color:var(--ink);background:#101713;border:1px solid #3d4a3f;border-radius:16px;padding:0;width:min(680px,calc(100% - 24px));max-width:none;max-height:88dvh;box-shadow:0 25px 100px #0008;overflow:hidden}
+#app-directory::backdrop{background:#060a08d9;backdrop-filter:blur(4px)}
+.directory-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;background:#151e18;padding:22px 24px 16px;border-bottom:1px solid var(--line)}
+.directory-head h2{font-size:clamp(28px,5vw,40px);margin:8px 0}
+.directory-intro{color:var(--muted);font-size:14px;margin:0}
+.directory-head .eyebrow{margin:0}
+.directory-close{width:40px;height:40px;border:1px solid var(--line);background:#1d2920;color:white;font-size:25px;line-height:1;border-radius:8px;cursor:pointer}
+.directory-scroll{max-height:calc(88dvh - 152px);overflow:auto;padding:4px 24px 20px}
+.directory-group h3{color:var(--lime);font:700 13px/1.4 'DM Sans',Arial,sans-serif;text-transform:uppercase;letter-spacing:.09em;margin:20px 0 9px}
+.directory-entry{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;margin:7px 0;background:#19231b;border:1px solid #2c392e;border-radius:9px;min-height:68px}
+.directory-entry:hover{border-color:var(--lime);background:#202e22}
+.directory-entry strong{display:block;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+.directory-entry small{display:block;font-size:12px;color:var(--muted);line-height:1.4;margin-top:4px}
+.directory-action{color:var(--lime);font-size:12px;font-weight:800;flex-shrink:0;text-align:right}
+.directory-note{font-size:12px;color:var(--muted);margin:18px 0 0}
+@media(max-width:480px){.owner-strip-main{gap:8px;min-height:49px}.owner-factory{font-size:12px;padding:8px 10px}.owner-label{font-size:12px}.owner-strip-secondary .wrap{justify-content:flex-start}.directory-head{padding:17px 15px 13px}.directory-scroll{padding-inline:12px;max-height:calc(88dvh - 160px)}.directory-entry{padding:10px;gap:7px}.directory-entry strong{font-size:14px}.directory-action{font-size:11px}}
