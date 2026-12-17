@@ -25,12 +25,13 @@ if(gallery){
   function display(next){
     index=(next+items.length)%items.length
     const [label,file]=items[index]
-    image.src=file+'.webp'
+    image.src='/'+file+'.webp'
     image.alt=label
     caption.textContent=(index+1)+' / '+items.length+'  ·  '+label
   }
   for(const [id,photos] of Object.entries(galleries)){
     const collage=document.querySelector('#'+id+' .portrait')
+    if(!collage)continue
     const button=document.createElement('button')
     button.className='expand'
     button.setAttribute('aria-label','Explore '+document.querySelector('#'+id+' .status').textContent+' gallery')
