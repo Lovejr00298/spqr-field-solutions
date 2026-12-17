@@ -22,13 +22,31 @@ with sync_playwright() as p:
   expect(page.locator('.owner-factory')).to_have_text('Website Factory™ →')
   assert page.locator('.owner-strip').bounding_box()['y'] < page.locator('header.bar').bounding_box()['y']
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
-  for sel in ['#products','#solutions','#demo','#access','#contact']:
-   expect(page.locator(sel)).to_be_visible()
+  expect(page.locator('.gateway-door')).to_have_count(3)
+  expect(page.locator('#products')).to_be_visible()
+  assert page.locator('#brief').count()==0
+  page.locator('#real.gateway-door').click()
+  expect(page.locator('h1')).to_have_text('SQPR EquitySurplusPro™')
+  assert 'Real Estate' in page.title()
   page.locator('#category').select_option(index=2)
   expect(page.locator('#example')).to_contain_text('bankruptcy case')
+  expect(page.locator('#contact')).to_contain_text('not a licensed real estate broker')
+  assert 'patient' not in page.locator('#contact').inner_text().lower()
+  assert page.locator('.quick-strip li').count()==3
+  assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+  page.goto(url+'field-services/')
+  expect(page.locator('h1')).to_have_text('ProVerifyField™')
+  expect(page.locator('#contact')).to_contain_text('safety-hold workflow software')
+  assert 'patient' not in page.locator('#contact').inner_text().lower()
   page.locator('#step').click(); expect(page.locator('#state')).to_have_text('REVIEW')
   page.locator('#step').click(); page.locator('#step').click(); expect(page.locator('#state')).to_have_text('RELEASED')
   page.locator('#reset').click(); expect(page.locator('#state')).to_have_text('HOLD')
+  assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+  page.goto(url+'healthcare/')
+  expect(page.locator('h1')).to_have_text('ClearPathHealth™')
+  expect(page.locator('#contact')).to_contain_text('protected health information')
+  assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+  page.goto(url)
   page.get_by_role('button',name='Open app directory').click()
   expect(page.locator('#app-directory')).to_be_visible()
   assert page.locator('#app-directory .directory-entry').count()==8
@@ -39,6 +57,29 @@ with sync_playwright() as p:
   page.locator('#app-directory .directory-entry').filter(has_text='TrackProVerify').click()
   expect(page.locator('#app-directory')).to_be_hidden()
   expect(page.locator('#service')).to_have_value('TrackProVerify™')
+  # Real in-page delivery is tested with a fictional, intercepted response only.
+  incoming=[]
+  def reject_inquiry(route):
+   incoming.append(route.request.post_data_json)
+   route.fulfill(status=503,json={'accepted':False,'message':'Temporary unavailable'})
+  page.route('**/api/inquiry',reject_inquiry)
+  page.locator('#account').fill('qa@example.invalid')
+  page.locator('#business').fill('Fictional QA')
+  page.locator('#need').fill('Fictional test inquiry, do not contact')
+  page.locator('[name=consent]').check()
+  page.get_by_role('button',name='Submit',exact=True).click()
+  expect(page.locator('#delivery')).to_contain_text('Temporary unavailable')
+  expect(page.locator('#need')).to_have_value('Fictional test inquiry, do not contact')
+  page.unroute('**/api/inquiry',reject_inquiry)
+  def submit_inquiry(route):
+   incoming.append(route.request.post_data_json)
+   route.fulfill(status=201,json={'accepted':True,'request_id':incoming[-1]['request_id']})
+  page.route('**/api/inquiry',submit_inquiry)
+  page.get_by_role('button',name='Submit',exact=True).click()
+  expect(page.locator('#delivery')).to_have_text('Inquiry submitted — SQPR Field Solutions LLC will follow up shortly')
+  assert incoming[0]['request_id']==incoming[1]['request_id']
+  assert incoming[1]['profession']=='field' and incoming[1]['service']=='TrackProVerify™'
+  expect(page.locator('#need')).to_have_value('')
   page.locator('.owner-factory').click()
   expect(page.locator('#editor-title')).to_be_visible()
   expect(page.locator('#preset-list button')).to_have_count(5)

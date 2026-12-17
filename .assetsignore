@@ -1,0 +1,22 @@
+# Deny everything except the explicitly published static files and routes.
+/*
+!/index.html
+!/website-factory.html
+!/style.css
+!/factory.css
+!/directory.js
+!/gallery.js
+!/inquiry.js
+!/factory-core.mjs
+!/factory-design.mjs
+!/factory-ui.mjs
+!/*.webp
+!/field-services/
+!/real-estate/
+!/healthcare/
+/field-services/*
+/real-estate/*
+/healthcare/*
+!/field-services/index.html
+!/real-estate/index.html
+!/healthcare/index.html

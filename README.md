@@ -1,6 +1,6 @@
 # SQPR Field Solutions™ landing page
 
-Static parent landing page for https://proverifyfield.com, served by Cloudflare Pages (no build step; output directory is the repo root).
+Static parent landing page for https://proverifyfield.com, served by the existing Cloudflare Worker with static assets (no build step).
 
 SQPR EquitySurplusPro™ lives separately at https://realdeals.proverifyfield.com.
 
@@ -36,3 +36,14 @@ node --test tests/factory.test.mjs
 CHROMIUM_PATH=/path/to/chromium python tests/factory-browser.py
 CHROMIUM_PATH=/path/to/chromium python tests/factory-studio.py
 ```
+
+## Profession gateway and direct inquiries
+The homepage links to three independent routes: /field-services/, /real-estate/, /healthcare/. The existing owner strip and Website Factory remain unchanged. Profession pages provide their own disclosures and service selectors; all existing verified launch links are retained.
+
+The parent site's same-origin POST /api/inquiry uses the existing Cloudflare Worker with a **private, dedicated D1 database**. It returns success only after a durable insert. It does not send customer emails, nor expose inquiry records publicly. Website Factory exports retain their separate configurable form behavior.
+
+Deployment safeguards:
+1. The two dedicated databases in wrangler.jsonc are independent of the engine and EquitySurplusPro. Apply migrations/0001_inquiries.sql to both before use. Production uses the production database only on the existing three canonical production hostnames. The Worker branch/version previews use the preview database and accept fictional @example.invalid emails only.
+2. The assets allowlist prevents publishing server code, tests, migrations or repository metadata. No DNS or other project changes are required.
+3. Deploy the branch preview and check GET /api/inquiry for ready:true; submit only fictional records there and confirm private D1 persistence. Never submit an actual lead, payment or customer contact as a smoke test.
+4. Merge after acceptance, confirm production routes and GET readiness. The authorized owner can review incoming records in Cloudflare D1 dashboard with SELECT request_id,profession,service,email,business,message,created_at,status FROM inquiries WHERE status='new' ORDER BY created_at DESC. The endpoint has no public read access. Establish a retention policy and regular owner review; do not collect PHI, financial records, or credentials. If storage fails, the form preserves details and reports failure rather than falsely confirming.

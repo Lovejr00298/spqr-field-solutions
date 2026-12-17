@@ -1,0 +1,19 @@
+name: Website profession and factory acceptance
+on: [pull_request, push]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test tests/factory.test.mjs tests/inquiry.test.mjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright==1.56.0 && playwright install --with-deps chromium
+      - run: python tests/factory-browser.py
+      - run: python tests/factory-studio.py
