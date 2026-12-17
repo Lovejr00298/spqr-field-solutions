@@ -1,0 +1,26 @@
+{
+  "name": "spqr-field-solutions",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-08",
+  "workers_dev": true,
+  "previews_enabled": true,
+  "keep_vars": true,
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "INQUIRIES_DB",
+      "database_name": "sqpr-website-inquiries",
+      "database_id": "4947093c-805c-4a6c-aae0-36b6109bd20f"
+    },
+    {
+      "binding": "INQUIRIES_PREVIEW_DB",
+      "database_name": "sqpr-website-inquiries-preview",
+      "database_id": "a6163ec0-53fd-4836-8b13-cd41d7e66454"
+    }
+  ]
+}

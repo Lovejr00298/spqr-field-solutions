@@ -33,3 +33,20 @@ test('missing or failed storage never confirms a submission',async()=>{
  const env={INQUIRIES_DB:{prepare(){throw Error('test failure')}}};
  assert.equal((await onRequestPost({request:req(record()),env})).status,503);
 });
+import worker from '../worker.mjs';
+test('Worker routes private production vs fictional preview storage and forwards static assets',async()=>{
+ const live=dbFixture(),sample=dbFixture();
+ const env={INQUIRIES_DB:live.env.INQUIRIES_DB,INQUIRIES_PREVIEW_DB:sample.env.INQUIRIES_DB,ASSETS:{fetch:async(request)=>new Response(new URL(request.url).pathname)}};
+ const previewOrigin='https://codex-profession-gateway-inquiry-spqr-field-solutions.elove210964.workers.dev';
+ const call=(host,b)=>worker.fetch(new Request(host+'/api/inquiry',{method:'POST',headers:{Origin:host,'Content-Type':'application/json'},body:JSON.stringify(b)}),env);
+ assert.equal((await worker.fetch(new Request(previewOrigin+'/api/inquiry'),env)).status,200);
+ const b=record();assert.equal((await call(previewOrigin,{...b,email:'someone@real-business.test'})).status,400);
+ assert.equal((await call(previewOrigin,b)).status,201);
+ assert.equal(live.sql.prepare('SELECT count(*) AS n FROM inquiries').get().n,0);
+ assert.equal(sample.sql.prepare('SELECT count(*) AS n FROM inquiries').get().n,1);
+ assert.equal((await call(origin,b)).status,201);
+ assert.equal(live.sql.prepare('SELECT count(*) AS n FROM inquiries').get().n,1);
+ assert.equal((await call('https://unrecognized.invalid',record())).status,403);
+ assert.equal((await worker.fetch(new Request(origin+'/api/unknown'),env)).status,404);
+ assert.equal(await (await worker.fetch(new Request(origin+'/real-estate/'),env)).text(),'/real-estate/');
+});

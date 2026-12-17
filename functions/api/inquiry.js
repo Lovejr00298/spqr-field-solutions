@@ -1,4 +1,4 @@
-// Cloudflare Pages Function. A successful response requires a committed private D1 record.
+// Cloudflare Worker inquiry handler. A successful response requires a committed private D1 record.
 // No customer email is sent; owners retrieve inquiries through the restricted D1 dashboard.
 const services={
  field:['Field app demonstration','Website and field app pilot','ProVerifyField™ Core Engine','MakeReadyProVerify™','BuildOutProVerify™','RoofRepairVerify™','TrackProVerify™','WaterOpsPro™','CanopyProVerify™','ArborProVerify™','SnoProVerify™'],
@@ -30,6 +30,7 @@ export async function onRequestPost({request,env}){
  if(!b||typeof b!=='object'||Array.isArray(b)||!uuid.test(b.request_id||'')||!Object.hasOwn(services,b.profession)||!services[b.profession].includes(b.service)||b.consent!==true||b.website!=='')return error('Please complete the inquiry form and consent checkbox.',400);
  const email=clean(b.email,160)?.toLowerCase(),business=clean(b.business,90),message=clean(b.message,600);
  if(!email||!/^\S+@[^\s@]+\.[^\s@]+$/.test(email)||business===null||!message||/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(business+message))return error('Enter a valid contact email and inquiry.',400);
+ if(env.PREVIEW_ONLY&&!email.endsWith('@example.invalid'))return error('Preview accepts fictional @example.invalid addresses only. Do not enter actual customer information.',400);
  const db=env.INQUIRIES_DB;
  const fingerprint=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify([b.profession,b.service,email,business,message]))))).map(n=>n.toString(16).padStart(2,'0')).join('');
  try{
