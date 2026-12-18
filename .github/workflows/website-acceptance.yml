@@ -10,7 +10,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node --test tests/factory.test.mjs tests/inquiry.test.mjs tests/value-banner.test.mjs
+      - run: node --test tests/factory.test.mjs tests/inquiry.test.mjs tests/value-banner.test.mjs tests/field-pilot.test.mjs
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -18,3 +18,4 @@ jobs:
       - run: python tests/factory-browser.py
       - run: python tests/factory-studio.py
       - run: python tests/factory-brand.py
+      - run: python tests/field-demo.py

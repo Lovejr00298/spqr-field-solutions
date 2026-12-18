@@ -8,7 +8,7 @@ const page = p => readFile(new URL(`../${p}`, import.meta.url), 'utf8');
 
 test('homepage Field Services door carries the return-visit value statement', async () => {
   const html = await page('index.html');
-  const door = html.match(/<a class="gateway-door" id="field"[\s\S]*?<\/a>/)[0];
+  const door = html.match(/<article class="gateway-door door-field" id="field"[\s\S]*?<\/article>/)[0];
   assert.ok(door.includes(HEADLINE) && door.includes(SUBTEXT));
   for (const id of ['real', 'health']) {
     const other = html.match(new RegExp(`<a class="gateway-door" id="${id}"[\\s\\S]*?</a>`));
