@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {PRESETS,THEMES,preset,renderSite,safeUrl,validateSite,httpsEndpoint} from '../factory-core.mjs';
+import {PRESETS,THEMES,preset,renderSite,renderPackage,safeUrl,validateSite,httpsEndpoint} from '../factory-core.mjs';
 
-test('five independent, complete presets and four themes',()=>{
- assert.equal(Object.keys(PRESETS).length,5);assert.equal(Object.keys(THEMES).length,4);
+test('five independent, complete presets and ten palettes',()=>{
+ assert.equal(Object.keys(PRESETS).length,5);assert.equal(Object.keys(THEMES).length,10);
  for(const key of Object.keys(PRESETS)){
   const a=preset(key),b=preset(key);
   assert.equal(a.pillars.length,3);assert.equal(a.steps.length,3);assert.equal(a.metrics.length,3);
@@ -58,7 +58,7 @@ test('custom palette, typography and layouts are safe and responsive',async()=>{
  const html=renderSite(c);assert.ok(html.includes('class="layout-editorial"'));assert.ok(html.includes('--heading-font:Georgia'));assert.ok(html.includes('--accent:#777777'));
  c.customBackground='red;}body{display:none';c.font='";};';c.layout='"><script>';
  assert.ok(!renderSite(c).includes('red;}body'));assert.ok(!renderSite(c).includes('class="layout-"><script>'));
- assert.equal(Object.keys(LAYOUTS).length,4);assert.equal(Object.keys(FONTS).length,5);
+ assert.equal(Object.keys(LAYOUTS).length,6);assert.equal(Object.keys(FONTS).length,5);
 });
 
 test('multi-page package links and canonical SEO work without runtime dependencies',async()=>{
@@ -77,4 +77,53 @@ test('multi-page package links and canonical SEO work without runtime dependenci
  const zip=new Uint8Array(await zipFiles(files).arrayBuffer());assert.equal(new DataView(zip.buffer).getUint32(0,true),0x04034b50);assert.equal(new DataView(zip.buffer).getUint32(zip.length-22,true),0x06054b50);
  assert.equal(crc32(new TextEncoder().encode('123456789')),0xcbf43926);
  c.siteMode='single';assert.ok(renderPackage(c)['index.html'].includes('id="lead-form"'));
+});
+
+test('ten curated palettes keep readable text, buttons and brand color',async()=>{
+ const {completeTheme,contrast}=await import('../factory-design.mjs');
+ for(const name of ['Crimson & Charcoal','Royal Blue & Silver','Terracotta & Sand','Forest Green & Cream','Midnight Purple & Gold','Industrial Amber & Steel'])assert.ok(Object.values(THEMES).some(t=>t.name===name),name);
+ for(const [key,raw] of Object.entries(THEMES)){
+  const t=completeTheme(raw);
+  for(const [a,b] of [[t.ink,t.bg],[t.ink,t.surface],[t.muted,t.surface2],[t.accent,t.onAccent],[t.primary,t.onPrimary],[t.primaryText,t.surface],[t.textAccent||t.accent,t.bg]])assert.ok(contrast(a,b)>=4.5,key+' '+a+'/'+b);
+  const c=preset('field');c.theme=key;assert.ok(renderSite(c).includes('--primary:'+t.primary));
+ }
+});
+test('custom primary, accent, surface and text mode reach the exported HTML',async()=>{
+ const {resolveTheme,contrast,normalizeHex,LAYOUTS,FONTS}=await import('../factory-design.mjs');
+ const c=preset('field');Object.assign(c,{customPalette:true,customPrimary:'#123456',customAccent:'#ff6600',customBackground:'#fafafa',customTextMode:'dark'});
+ const html=renderSite(c);
+ for(const v of ['--primary:#123456','--accent:#ff6600','--bg:#fafafa','color-scheme:light'])assert.ok(html.includes(v),v);
+ for(const mode of ['dark','light']){for(const bg of ['#777777','#ffffff','#000000','#ff0000']){
+  const t=resolveTheme({...c,customBackground:bg,customTextMode:mode},THEMES.obsidian);
+  assert.equal(t.ink,mode==='dark'?'#111827':'#ffffff');assert.ok(contrast(t.bg,t.ink)>=4.5,mode+bg);assert.ok(contrast(t.muted,t.surface2)>=4.5);
+ }}
+ assert.equal(normalizeHex('ABC'),'#aabbcc');assert.equal(normalizeHex('#12345G'),'');
+ c.customPrimary='red;}body{display:none';assert.ok(!renderSite(c).includes('red;}'));
+ assert.deepEqual(['split','contractor','corporate','compact'].map(k=>LAYOUTS[k].label),['Executive Modern','Bold Contractor / Field Ops','Clean Light Corporate','High-Converting Landing Page']);
+ assert.deepEqual(['modern','executive','technical'].map(k=>FONTS[k].label),['Clean Geometric Sans','Editorial Serif + Sans','Technical Mono + Sans']);
+ for(const layout of ['contractor','corporate','compact']){c.layout=layout;assert.ok(renderSite(c).includes('class="layout-'+layout+'"'));}
+ assert.ok(renderSite(c).includes('class="cta-band"'));c.layout='split';assert.ok(!renderSite(c).includes('class="cta-band"'));
+});
+test('section toggles add pricing, testimonials and service-area badges to pages and packages',()=>{
+ const c=preset('field');c.email='qa@example.invalid';c.area='Polk County, Hillsborough County; <b>Tampa</b>';
+ let html=renderSite(c);for(const id of ['pricing','testimonials','service-area'])assert.ok(!html.includes('id="'+id+'"'));
+ c.pricingEnabled=c.areaBadges=c.testimonialsEnabled=true;
+ assert.ok(validateSite(c).some(e=>e.includes('testimonial')),'sample quotes cannot be exported');
+ c.testimonials=c.testimonials.map((q,i)=>({quote:'Great crew '+i,name:'Client '+i}));c.tiers[0].price='$299';
+ assert.deepEqual(validateSite(c),[]);
+ html=renderSite(c);
+ assert.equal((html.match(/class="tier"/g)||[]).length,3);assert.ok(html.includes('$299'));
+ assert.equal((html.match(/class="quote"/g)||[]).length,3);
+ assert.equal((html.match(/<ul class="area-badges">(.*?)<\/ul>/)[1].match(/<li>/g)||[]).length,3);assert.ok(html.includes('&lt;b&gt;Tampa'));assert.ok(!html.includes('<b>Tampa'));
+ assert.ok(html.includes('https://www.google.com/maps/search/?api=1&amp;query=Polk%20County'));
+ c.siteMode='multi';const files=renderPackage(c);
+ assert.ok(files['services.html'].includes('id="pricing"'));assert.ok(files['about.html'].includes('id="testimonials"'));assert.ok(files['contact.html'].includes('id="service-area"'));
+});
+test('logo or generated monogram badge is used as the brand mark and icon',async()=>{
+ const {monogram,monogramSVG}=await import('../factory-core.mjs');
+ const c=preset('field');c.brand='Acme Field Ops';assert.equal(monogram(c),'AF');
+ c.monogramText='a<z';c.monogramShape='circle';assert.equal(monogram(c),'AZ');
+ const html=renderSite(c);assert.ok(html.includes('brand-mark shape-circle'));assert.ok(html.includes('rel="icon" href="data:image/svg+xml,'));
+ assert.ok(monogramSVG(c).startsWith('<svg')&&monogramSVG(c).includes('<circle'));
+ c.monogramShape='"><script>';assert.ok(renderSite(c).includes('shape-rounded'));
 });

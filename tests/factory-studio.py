@@ -2,6 +2,7 @@
 from pathlib import Path
 import functools,http.server,io,json,os,threading,tempfile,zipfile
 from playwright.sync_api import sync_playwright,expect
+import mimetypes;mimetypes.add_type('image/webp','.webp')
 root=Path(__file__).resolve().parents[1]
 server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=str(root)))
 threading.Thread(target=server.serve_forever,daemon=True).start()
@@ -13,7 +14,7 @@ with sync_playwright() as p:
   context=browser.new_context(viewport={'width':width,'height':900},accept_downloads=True)
   page=context.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
   page.goto(url+'website-factory.html')
-  expect(page.locator('#layout option')).to_have_count(4)
+  expect(page.locator('#layout option')).to_have_count(6)
   expect(page.locator('#font option')).to_have_count(5)
   page.locator('#brand').fill('Premium Quality and Compliance Services for Commercial and Residential Businesses')
   page.locator('#headline').fill('Professional field verification for complex projects, dedicated teams, and demanding customer expectations.')

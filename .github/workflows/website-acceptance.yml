@@ -17,3 +17,4 @@ jobs:
       - run: pip install playwright==1.56.0 && playwright install --with-deps chromium
       - run: python tests/factory-browser.py
       - run: python tests/factory-studio.py
+      - run: python tests/factory-brand.py

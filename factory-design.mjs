@@ -1,15 +1,19 @@
 // Design & packaging primitives. No network, third-party fonts, or dependencies.
 export const LAYOUTS={
-  split:{label:'Signature split',description:'Image and bold copy side by side'},
+  split:{label:'Executive Modern',description:'Image and confident copy side by side, refined spacing'},
+  contractor:{label:'Bold Contractor / Field Ops',description:'Heavy uppercase headlines, square edges and strong brand-color bars'},
+  corporate:{label:'Clean Light Corporate',description:'Airy spacing, soft shadows, rounded cards and pill buttons; pairs well with light palettes'},
+  compact:{label:'High-Converting Landing Page',description:'Compact hero, full-width buttons and a repeated call-to-action band'},
   editorial:{label:'Editorial',description:'Large photography with a refined editorial headline'},
-  centered:{label:'Showcase',description:'Centered hero, generous whitespace and broad image'},
-  compact:{label:'Conversion',description:'Focused content, compact hero and direct calls to action'}
+  centered:{label:'Showcase',description:'Centered hero, generous whitespace and broad image'}
 };
+export const MONOGRAM_SHAPES={rounded:'Rounded square',circle:'Circle',square:'Square',shield:'Shield'};
+export const TEXT_MODES={auto:'Auto (best contrast)',dark:'Dark text on a light site',light:'Light text on a dark site'};
 export const FONTS={
-  modern:{label:'Modern sans',body:'system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif',heading:'system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif'},
-  executive:{label:'Executive serif',body:'Arial,Helvetica,sans-serif',heading:'Georgia,"Times New Roman",serif'},
+  modern:{label:'Clean Geometric Sans',body:'system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif',heading:'"Avenir Next","Montserrat","Century Gothic",Futura,system-ui,-apple-system,"Segoe UI",sans-serif'},
+  executive:{label:'Editorial Serif + Sans',body:'Arial,Helvetica,sans-serif',heading:'Georgia,"Times New Roman",serif'},
+  technical:{label:'Technical Mono + Sans',body:'Arial,Helvetica,sans-serif',heading:'ui-monospace,"SFMono-Regular","Cascadia Mono",Consolas,"Courier New",monospace'},
   humanist:{label:'Friendly humanist',body:'"Trebuchet MS",Verdana,sans-serif',heading:'"Trebuchet MS",Verdana,sans-serif'},
-  technical:{label:'Technical',body:'Arial,Helvetica,sans-serif',heading:'"Courier New",monospace'},
   classic:{label:'Classic editorial',body:'Georgia,"Times New Roman",serif',heading:'Georgia,"Times New Roman",serif'}
 };
 export const PAGES={home:'index.html',services:'services.html',about:'about.html',contact:'contact.html'};
@@ -20,10 +24,20 @@ function lum(hex){return rgb(hex).map(v=>v/255).map(s=>s<=.04045?s/12.92:((s+.05
 export function contrast(a,b){const p=lum(a),q=lum(b);return (Math.max(p,q)+.05)/(Math.min(p,q)+.05)}
 function mix(a,b,t){return '#'+rgb(a).map((v,i)=>Math.round(v*(1-t)+rgb(b)[i]*t).toString(16).padStart(2,'0')).join('')}
 function readable(bg){return contrast(bg,'#ffffff')>=contrast(bg,'#000000')?'#ffffff':'#000000'}
+export const normalizeHex=value=>{let s=String(value??'').trim().replace(/^#?/,'#');if(/^#[a-fA-F0-9]{3}$/.test(s))s='#'+[...s.slice(1)].map(c=>c+c).join('');return HEX.test(s)?s.toLowerCase():'';};
+// Fills brand-color companions so every theme exposes the same CSS variables.
+export function completeTheme(t){
+  const primary=safeColor(t.primary,t.accent);
+  const primaryText=t.primaryText||([t.bg,t.surface].every(b=>contrast(primary,b)>=4.5)?primary:t.textAccent&&[t.bg,t.surface].every(b=>contrast(t.textAccent,b)>=4.5)?t.textAccent:t.ink);
+  return {...t,primary,onPrimary:t.onPrimary||readable(primary),primaryText};
+}
 export function resolveTheme(config,theme){
-  if(!config.customPalette)return theme;
-  const bg=safeColor(config.customBackground,theme.bg);
-  const ink=readable(bg);
+  if(!config.customPalette)return completeTheme(theme);
+  let bg=safeColor(config.customBackground,theme.bg),adjusted=false;
+  const mode=Object.hasOwn(TEXT_MODES,config.customTextMode)?config.customTextMode:'auto';
+  const ink=mode==='dark'?'#111827':mode==='light'?'#ffffff':readable(bg);
+  // Respect the chosen text mode; shift the background only as far as needed for readable body text.
+  if(contrast(bg,ink)<4.5){const away=ink==='#ffffff'?'#000000':'#ffffff';for(let t=.05;t<=1&&contrast(bg,ink)<4.5;t+=.05){bg=mix(safeColor(config.customBackground,theme.bg),away,t);adjusted=true;}}
   const surfaceTone=ink==='#ffffff'?'#000000':'#ffffff';
   const surface=mix(bg,surfaceTone,.065),surface2=mix(bg,surfaceTone,.13);
   const accent=safeColor(config.customAccent,theme.accent);
@@ -33,7 +47,9 @@ export function resolveTheme(config,theme){
   const textAccent=contrast(accent,bg)>=4.5&&contrast(accent,surface2)>=4.5?accent:ink;
   const mutedCandidate=mix(bg,ink,.80);
   const muted=[bg,surface,surface2].every(base=>contrast(mutedCandidate,base)>=4.5)?mutedCandidate:ink;
-  return {name:'Custom palette',bg,surface,surface2,ink,muted,accent,onAccent,textAccent,line:mix(bg,ink,.31),scheme:ink==='#ffffff'?'dark':'light'};
+  const primary=safeColor(config.customPrimary,theme.primary||accent);
+  const primaryText=[bg,surface,surface2].every(base=>contrast(primary,base)>=4.5)?primary:ink;
+  return {name:'Custom palette',bg,surface,surface2,ink,muted,accent,onAccent,textAccent,primary,onPrimary:readable(primary),primaryText,line:mix(bg,ink,.31),scheme:ink==='#ffffff'?'dark':'light',adjusted};
 }
 export function crc32(data){
   let crc=0xffffffff;

@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0d1110"><meta name="description" content="Create a responsive, white-label business website with SQPR Website Factory™. Choose a template, customize and download standalone HTML.">
 <title>SQPR Website Factory™ | Build your website</title>
-<link rel="stylesheet" href="factory.css?v=20261215-studio">
+<link rel="stylesheet" href="factory.css?v=20261218-brand">
 </head>
 <body>
 <header class="factory-bar">
@@ -21,8 +21,9 @@
       <div id="preset-list" class="preset-list" role="group" aria-label="Load an industry template"></div>
     </div>
     <div class="editor-section">
-      <div class="section-heading"><h2>Color theme</h2></div>
-      <div id="theme-list" class="theme-list" role="group" aria-label="Select a color theme"></div>
+      <div class="section-heading"><h2>Color palette</h2></div>
+      <p class="field-help">4 quick presets plus 6 industry palettes. For exact client colors, turn on Custom brand colors in Design studio.</p>
+      <div id="theme-list" class="theme-list" role="group" aria-label="Select a color palette"></div>
     </div>
     <div class="editor-section project-section">
       <div class="section-heading"><h2>Projects</h2></div>
@@ -37,20 +38,43 @@
         <div class="fields">
           <label for="siteMode">Website structure<select id="siteMode" data-key="siteMode"><option value="single">Single-page website</option><option value="multi">Multi-page website (Home, Services, About, Contact)</option></select></label>
           <label for="layout">Layout style<select id="layout" data-key="layout"></select></label><p id="layout-description" class="field-help"></p>
-          <label for="font">Typography<select id="font" data-key="font"></select></label>
-          <label class="toggle-row" for="customPalette"><span><strong>Custom brand colors</strong><small>Choose your own background and accent. Readable text colors are selected automatically.</small></span><input type="checkbox" id="customPalette" data-key="customPalette" class="toggle"></label>
-          <div id="custom-colors" class="color-grid" hidden>
-            <label for="customBackground">Background<input id="customBackground" data-key="customBackground" type="color"></label>
-            <label for="customAccent">Accent<input id="customAccent" data-key="customAccent" type="color"></label>
+          <label for="font">Font pairing<select id="font" data-key="font"></select></label>
+          <label class="toggle-row" for="customPalette"><span><strong>Custom brand colors</strong><small>Enter any client's exact brand colors. Changes apply to the preview instantly.</small></span><input type="checkbox" id="customPalette" data-key="customPalette" class="toggle"></label>
+          <div id="custom-colors" class="custom-colors" hidden>
+            <div class="color-row"><label for="customPrimary">Primary brand color<input id="customPrimary" data-key="customPrimary" type="color"></label><label for="customPrimaryHex" class="hex-label"><span class="visually-hidden">Primary brand color hex code</span><input id="customPrimaryHex" class="hex-input" data-hex-for="customPrimary" maxlength="7" spellcheck="false" autocapitalize="off" placeholder="#1d4ed8"></label></div>
+            <div class="color-row"><label for="customAccent">Accent / CTA color<input id="customAccent" data-key="customAccent" type="color"></label><label for="customAccentHex" class="hex-label"><span class="visually-hidden">Accent / CTA color hex code</span><input id="customAccentHex" class="hex-input" data-hex-for="customAccent" maxlength="7" spellcheck="false" autocapitalize="off" placeholder="#f59e0b"></label></div>
+            <div class="color-row"><label for="customBackground">Surface / background color<input id="customBackground" data-key="customBackground" type="color"></label><label for="customBackgroundHex" class="hex-label"><span class="visually-hidden">Surface / background color hex code</span><input id="customBackgroundHex" class="hex-input" data-hex-for="customBackground" maxlength="7" spellcheck="false" autocapitalize="off" placeholder="#0d1110"></label></div>
+            <label for="customTextMode">Text mode<select id="customTextMode" data-key="customTextMode"></select></label>
+            <p id="contrast-note" class="field-help" role="status"></p>
           </div>
           <div class="asset-grid">
             <label for="logo-upload">Business logo<input type="file" id="logo-upload" accept="image/png,image/jpeg,image/webp"></label><button id="remove-logo" class="text-button" type="button" hidden>Remove logo</button>
             <img id="logo-thumb" class="asset-thumb" alt="Uploaded business logo" hidden>
+            <div id="monogram-tools" class="monogram-tools">
+              <span id="monogram-preview" class="monogram-preview" aria-hidden="true"></span>
+              <div class="monogram-fields"><p class="field-help">No logo yet? A monogram badge is used as the site logo and browser icon.</p>
+                <label for="monogramText">Monogram letters (up to 3)<input id="monogramText" data-key="monogramText" maxlength="3" placeholder="Auto from business name"></label>
+                <label for="monogramShape">Badge shape<select id="monogramShape" data-key="monogramShape"></select></label>
+                <button id="download-monogram" class="text-button" type="button">Download badge (SVG)</button>
+              </div>
+            </div>
             <label for="hero-upload">Custom hero photograph<input type="file" id="hero-upload" accept="image/png,image/jpeg,image/webp"></label><button id="remove-hero" class="text-button" type="button" hidden>Use template photo</button>
             <img id="hero-thumb" class="asset-thumb hero-thumb" alt="Uploaded hero photograph" hidden>
           </div>
           <label id="custom-alt-label" for="customPhotoAlt" hidden>Hero photo description (accessibility)<input id="customPhotoAlt" data-key="customPhotoAlt" maxlength="180" placeholder="Describe the relevant image content"></label>
           <p class="field-help">Use images you own or have permission to use. Uploads are resized locally and embedded in exports.</p>
+        </div>
+      </details>
+      <details class="editor-section" open>
+        <summary><span>Page sections</span></summary>
+        <div class="fields">
+          <label class="toggle-row" for="pricingEnabled"><span><strong>Pricing tiers</strong><small>Three service packages with your own prices.</small></span><input type="checkbox" id="pricingEnabled" data-key="pricingEnabled" class="toggle"></label>
+          <div id="tier-fields" hidden></div>
+          <label class="toggle-row" for="testimonialsEnabled"><span><strong>Testimonials</strong><small>Only publish real quotes you have permission to use.</small></span><input type="checkbox" id="testimonialsEnabled" data-key="testimonialsEnabled" class="toggle"></label>
+          <div id="testimonial-fields" hidden></div>
+          <label class="toggle-row" for="faqEnabled"><span><strong>Interactive FAQ accordion</strong><small>Show the template’s questions and answers.</small></span><input type="checkbox" id="faqEnabled" data-key="faqEnabled" class="toggle"></label>
+          <p class="field-help">FAQ questions are edited under Lead capture &amp; FAQ.</p>
+          <label class="toggle-row" for="areaBadges"><span><strong>Service area map &amp; badges</strong><small>Badges from the Service area field (separate places with commas) plus a map link.</small></span><input type="checkbox" id="areaBadges" data-key="areaBadges" class="toggle"></label>
         </div>
       </details>
       <details class="editor-section" open>
@@ -98,7 +122,6 @@
             <label for="endpoint">HTTPS lead form endpoint (optional)<input id="endpoint" data-key="endpoint" type="url" placeholder="https://your-form-provider.example/..." maxlength="500"></label>
             <p class="field-help">Leave blank to prepare an email draft to your contact email. For automatic lead delivery, supply a form-provider endpoint that accepts these fields. Test delivery with that provider before publishing.</p>
           </div>
-          <label class="toggle-row" for="faqEnabled"><span><strong>Interactive FAQ accordion</strong><small>Show the template’s questions and answers.</small></span><input type="checkbox" id="faqEnabled" data-key="faqEnabled" class="toggle"></label>
           <div id="faq-fields"></div>
         </div>
       </details>
@@ -139,6 +162,6 @@
 <dialog id="confirm-dialog" aria-labelledby="confirm-title"><div class="confirm-body"><h2 id="confirm-title">Replace your draft?</h2><p id="confirm-message">Loading a preset replaces the current draft. Download or copy your work first if you want to keep it.</p><form method="dialog" class="confirm-buttons"><button class="btn secondary" value="cancel">Cancel</button><button class="btn primary" value="confirm">Continue</button></form></div></dialog>
 <dialog id="code-dialog" aria-labelledby="code-title"><div class="confirm-body"><h2 id="code-title">Copy production HTML</h2><p>Your browser blocked clipboard access. Select and copy the generated code below.</p><textarea id="manual-code" aria-label="Generated HTML code" readonly rows="13"></textarea><form method="dialog" class="confirm-buttons"><button class="btn primary">Close</button></form></div></dialog>
 <noscript>JavaScript is required for the builder. <a href="./">Return to SQPR Field Solutions™.</a></noscript>
-<script type="module" src="factory-ui.mjs?v=20261215-studio"></script>
+<script type="module" src="factory-ui.mjs?v=20261218-brand"></script>
 </body>
 </html>

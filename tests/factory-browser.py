@@ -6,6 +6,7 @@ from pathlib import Path
 import functools, http.server, os, threading, tempfile
 from playwright.sync_api import sync_playwright, expect
 
+import mimetypes;mimetypes.add_type('image/webp','.webp')
 root=Path(__file__).resolve().parents[1]
 server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=str(root)))
 threading.Thread(target=server.serve_forever,daemon=True).start()
@@ -83,7 +84,7 @@ with sync_playwright() as p:
   page.locator('.owner-factory').click()
   expect(page.locator('#editor-title')).to_be_visible()
   expect(page.locator('#preset-list button')).to_have_count(5)
-  expect(page.locator('#theme-list button')).to_have_count(4)
+  expect(page.locator('#theme-list button')).to_have_count(10)
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
   # Each preset renders its own actual page, and theme controls are functional.
   for key in ('surplus','property','field','health','b2b'):

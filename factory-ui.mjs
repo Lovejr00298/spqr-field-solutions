@@ -1,5 +1,6 @@
-import {PRESETS,THEMES,preset,renderSite,renderPackage,validateSite,validImage} from './factory-core.mjs?v=20261215-studio';
-import {LAYOUTS,FONTS,PAGES,HEX,zipFiles} from './factory-design.mjs?v=20261215-studio';
+import {PRESETS,THEMES,preset,renderSite,renderPackage,validateSite,validImage,monogramSVG} from './factory-core.mjs?v=20261218-brand';
+import {LAYOUTS,FONTS,PAGES,HEX,MONOGRAM_SHAPES,TEXT_MODES,normalizeHex,resolveTheme,zipFiles} from './factory-design.mjs?v=20261218-brand';
+const COLOR_KEYS=['customPrimary','customAccent','customBackground'];
 const $=id=>document.getElementById(id);
 const draftKey='sqpr.websiteFactory.draft.v1';
 const projectKey='sqpr.websiteFactory.projects.v1';
@@ -19,9 +20,13 @@ function normalize(saved){
   if(!Object.hasOwn(LAYOUTS,fresh.layout))fresh.layout='split';
   if(!Object.hasOwn(FONTS,fresh.font))fresh.font='modern';
   if(!['single','multi'].includes(fresh.siteMode))fresh.siteMode='single';
-  for(const key of ['customBackground','customAccent'])if(!HEX.test(fresh[key]))fresh[key]=preset(saved.preset)[key];
+  if(!Object.hasOwn(TEXT_MODES,fresh.customTextMode))fresh.customTextMode='auto';
+  if(!Object.hasOwn(MONOGRAM_SHAPES,fresh.monogramShape))fresh.monogramShape='rounded';
+  // Projects saved before the primary brand color existed keep their accent as the brand color.
+  if(typeof saved.customPrimary!=='string'&&HEX.test(saved.customAccent||''))fresh.customPrimary=saved.customAccent;
+  for(const key of COLOR_KEYS)if(!HEX.test(fresh[key]))fresh[key]=preset(saved.preset)[key];
   for(const key of ['logoData','heroData'])if(typeof saved[key]==='string'&&saved[key].length<2_000_000&&validImage(saved[key]))fresh[key]=saved[key];
-  for(const group of ['pillars','metrics','steps','faqs']){
+  for(const group of ['pillars','metrics','steps','faqs','tiers','testimonials']){
     if(!Array.isArray(saved[group])||saved[group].length!==fresh[group].length)continue;
     fresh[group]=fresh[group].map((row,i)=>Object.fromEntries(Object.entries(row).map(([k,v])=>[k,typeof saved[group][i]?.[k]==='string'?saved[group][i][k].slice(0,2000):v])));
   }
@@ -72,9 +77,9 @@ function buildThemeControls(){
   for(const [key,t] of Object.entries(THEMES)){
     const b=document.createElement('button');b.type='button';b.className='theme';b.dataset.theme=key;b.setAttribute('aria-pressed','false');
     const swatch=document.createElement('span');swatch.className='theme-swatch';swatch.setAttribute('aria-hidden','true');
-    for(const color of [t.bg,t.surface2,t.accent]){const sw=document.createElement('i');sw.style.backgroundColor=color;swatch.append(sw);}
+    for(const color of [t.bg,t.primary||t.accent,t.accent]){const sw=document.createElement('i');sw.style.backgroundColor=color;swatch.append(sw);}
     const label=document.createElement('span');label.textContent=t.name;b.append(swatch,label);
-    b.addEventListener('click',()=>{state.theme=key;state.customPalette=false;state.customBackground=t.bg;state.customAccent=t.accent;hydrate();markEdited();});box.append(b);
+    b.addEventListener('click',()=>{state.theme=key;state.customPalette=false;state.customBackground=t.bg;state.customAccent=t.accent;state.customPrimary=t.primary||t.accent;state.customTextMode='auto';hydrate();markEdited();});box.append(b);
   }
 }
 function createGroup(containerId,name,label,keys){
@@ -87,7 +92,7 @@ function createGroup(containerId,name,label,keys){
       const label=document.createElement('label');label.htmlFor=id;label.textContent=key.label;
       const input=document.createElement(key.multiline?'textarea':'input');input.id=id;input.value=row[key.field];input.maxLength=key.max||450;
       if(key.multiline)input.rows=3;
-      input.addEventListener('input',()=>{state[name][i][key.field]=input.value;markEdited();});
+      input.addEventListener('input',()=>{state[name][i][key.field]=input.value;markEdited();if(name==='testimonials')syncSelections();});
       label.append(input);group.append(label);
     }
     box.append(group);
@@ -98,6 +103,12 @@ function syncSelections(){
   for(const b of document.querySelectorAll('[data-theme]'))b.setAttribute('aria-pressed',String(b.dataset.theme===state.theme));
   $('lead-settings').hidden=!state.leadForm;$('faq-fields').hidden=!state.faqEnabled;
   $('custom-colors').hidden=!state.customPalette;$('layout-description').textContent=LAYOUTS[state.layout]?.description||'';
+  $('tier-fields').hidden=!state.pricingEnabled;$('testimonial-fields').hidden=!state.testimonialsEnabled;
+  for(const input of document.querySelectorAll('[data-hex-for]'))if(document.activeElement!==input){input.value=state[input.dataset.hexFor];input.removeAttribute('aria-invalid');}
+  const theme=resolveTheme(state,THEMES[state.theme]||THEMES.obsidian);
+  $('contrast-note').textContent=!state.customPalette?'':theme.adjusted?'The background was adjusted to '+theme.bg+' so the chosen text mode stays readable.':theme.primaryText!==theme.primary?'Brand-colored headings use the text color where the primary color would be hard to read.':'';
+  const badge=new DOMParser().parseFromString(monogramSVG(state,theme),'image/svg+xml').documentElement;$('monogram-preview').replaceChildren(document.importNode(badge,true));
+  $('monogram-tools').hidden=validImage(state.logoData);
   $('preview-page-label').hidden=state.siteMode!=='multi';
   if(state.siteMode!=='multi')previewPage='home';
   $('preview-page').value=previewPage;
@@ -114,6 +125,7 @@ function syncSelections(){
     [Boolean(state.websiteUrl),'Published website URL set for canonical SEO'],
     [Boolean(state.privacyUrl),'Business privacy policy URL entered'],
     [!state.heroData||!state.showImage||!!state.customPhotoAlt.trim(),'Custom image accessibility description'],
+    ...(state.testimonialsEnabled?[[!validateSite(state).some(e=>e.includes('testimonial')),'Testimonials are real, permission-granted quotes']]:[]),
   ];
   const list=$('launch-checks');list.replaceChildren(...checks.map(([ok,label])=>{const li=document.createElement('li');li.dataset.ok=String(Boolean(ok));li.textContent=(ok?'✓ ':'○ ')+label;return li;}));
 }
@@ -126,6 +138,8 @@ function hydrate(){
   createGroup('metric-fields','metrics','Highlight',[{field:'title',label:'Short value / headline',max:45},{field:'body',label:'Supporting label',max:95}]);
   createGroup('step-fields','steps','Step',[{field:'title',label:'Step title',max:90},{field:'body',label:'Step description',multiline:true,max:400}]);
   createGroup('faq-fields','faqs','FAQ',[{field:'question',label:'Question',max:200},{field:'answer',label:'Answer',multiline:true,max:650}]);
+  createGroup('tier-fields','tiers','Tier',[{field:'title',label:'Package name',max:60},{field:'price',label:'Price (e.g. $299 or Custom quote)',max:40},{field:'body',label:'What is included',multiline:true,max:300}]);
+  createGroup('testimonial-fields','testimonials','Testimonial',[{field:'quote',label:'Client quote',multiline:true,max:400},{field:'name',label:'Client name and company',max:90}]);
   syncSelections();
 }
 for(const f of fields)f.addEventListener('input',()=>{
@@ -133,6 +147,15 @@ for(const f of fields)f.addEventListener('input',()=>{
   if(f.dataset.key==='siteMode')previewPage='home';
   syncSelections();markEdited();
 });
+for(const input of document.querySelectorAll('[data-hex-for]')){
+  input.addEventListener('input',()=>{
+    const value=normalizeHex(input.value),key=input.dataset.hexFor;
+    input.setAttribute('aria-invalid',String(!value));
+    if(!value)return;
+    state[key]=value;$(key).value=value;syncSelections();markEdited();
+  });
+  input.addEventListener('blur',()=>{input.value=state[input.dataset.hexFor];input.removeAttribute('aria-invalid');});
+}
 $('site-editor').addEventListener('submit',event=>event.preventDefault());
 
 // Template and user-provided images are embedded. Nothing uploaded leaves this browser.
@@ -286,4 +309,7 @@ for(const [input,key,remove,max] of [['logo-upload','logoData','remove-logo',500
 }
 for(const [key,value] of Object.entries(LAYOUTS))$('layout').add(new Option(value.label,key));
 for(const [key,value] of Object.entries(FONTS))$('font').add(new Option(value.label,key));
+for(const [key,label] of Object.entries(TEXT_MODES))$('customTextMode').add(new Option(label,key));
+for(const [key,label] of Object.entries(MONOGRAM_SHAPES))$('monogramShape').add(new Option(label,key));
+$('download-monogram').addEventListener('click',()=>{download(new Blob([monogramSVG(state)],{type:'image/svg+xml'}),filename(state.brand,'-badge.svg'));tell('Monogram badge downloaded.');});
 recoverDraft();buildPresetControls();buildThemeControls();hydrate();refreshProjects();setView('desktop');schedulePreview(0);
