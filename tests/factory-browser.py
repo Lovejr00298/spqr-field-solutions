@@ -47,10 +47,20 @@ with sync_playwright() as p:
   expect(page.locator('h1')).to_have_text('ClearPathHealth™')
   expect(page.locator('#contact')).to_contain_text('protected health information')
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+  page.goto(url+'?reviewer=test-code-123')
+  expect(page.locator('.owner-sandbox')).to_have_attribute('href','https://engine.proverifyfield.com/reviewer?code=test-code-123')
+  assert 'reviewer=' not in page.url
+  page.mouse.wheel(0,1500); page.wait_for_timeout(200)
+  assert abs(page.locator('.owner-strip').bounding_box()['y'])<1
+  page.goto(url+'website-factory.html')
+  expect(page.locator('.eco-strip .eco-sandbox')).to_have_attribute('href','https://engine.proverifyfield.com/reviewer?code=test-code-123')
+  page.evaluate("localStorage.removeItem('sqpr-reviewer-code')")
   page.goto(url)
+  expect(page.locator('.owner-sandbox')).to_have_attribute('href','https://engine.proverifyfield.com/reviewer')
   page.get_by_role('button',name='Open app directory').click()
   expect(page.locator('#app-directory')).to_be_visible()
-  assert page.locator('#app-directory .directory-entry').count()==8
+  assert page.locator('#app-directory .directory-entry').count()==9
+  expect(page.locator('#app-directory .directory-sandbox')).to_have_attribute('href','https://engine.proverifyfield.com/reviewer')
   for product in ['SQPR EquitySurplusPro','ProVerifyField','MakeReadyProVerify','BuildOutProVerify','RoofRepairVerify','TrackProVerify','WaterOpsPro','ClearPathHealth']:
    expect(page.locator('#app-directory')).to_contain_text(product)
   expect(page.locator('#app-directory a').first).to_have_attribute('href','https://realdeals.proverifyfield.com/')
