@@ -49,7 +49,8 @@ test('brochure text maps into every draft field group without invention',()=>{
   assert.equal(fields.steps[0].title,'Walk the property');
   assert.equal(fields.faqs.length,3);
   assert.ok(fields.faqs[0].question.endsWith('?'));
-  assert.equal(missing.length,0,missing.join(';'));
+  assert.equal(missing.length,4,missing.join(';')); // eyebrow, subheadline, CTA copy and highlight stats are never invented
+  assert.ok(missing.every(m=>m.includes('leave blank')),missing.join(';'));
   assert.ok(found.includes('service pillars')&&found.includes('3-step process'));
 });
 
@@ -62,6 +63,13 @@ test('applyIntake fills the draft slots in place, preserving template structure'
   assert.equal(config.faqs.length,3);
   assert.equal(config.theme,'obsidian'); // untouched by intake
   assert.equal(config.layout,'split');
+  // Preset eyebrow/subheadline/CTA copy from another trade is cleared, not mixed in.
+  const presetConfig=preset('field');
+  assert.ok(presetConfig.tagline&&presetConfig.subheadline&&presetConfig.cta,'preset starts with template copy');
+  assert.equal(config.tagline,'');
+  assert.equal(config.subheadline,'');
+  assert.equal(config.cta,'');
+  assert.equal(config.metrics.length,0,'field-inspection highlight stats are cleared, not mixed in');
 });
 
 test('missing facts are reported as needing review, never invented',()=>{
