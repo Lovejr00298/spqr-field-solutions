@@ -10,6 +10,7 @@
 !/factory-core.mjs
 !/factory-design.mjs
 !/factory-ui.mjs
+!/factory-intake.mjs
 !/*.webp
 !/field-services/
 !/real-estate/
