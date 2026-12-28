@@ -1,5 +1,6 @@
 import {PRESETS,THEMES,preset,renderSite,renderPackage,validateSite,validImage,monogramSVG} from './factory-core.mjs?v=20261218-brand';
 import {LAYOUTS,FONTS,PAGES,HEX,MONOGRAM_SHAPES,TEXT_MODES,normalizeHex,resolveTheme,zipFiles} from './factory-design.mjs?v=20261218-brand';
+import {extractPdfText,mapBrochure,applyIntake} from './factory-intake.mjs?v=1';
 const COLOR_KEYS=['customPrimary','customAccent','customBackground'];
 const $=id=>document.getElementById(id);
 const draftKey='sqpr.websiteFactory.draft.v1';
@@ -285,6 +286,33 @@ $('backup-project').addEventListener('click',()=>{download(new Blob([JSON.string
 $('import-project').addEventListener('change',async event=>{
   const file=event.target.files?.[0];event.target.value='';if(!file)return;
   try{if(file.size>5_000_000)throw Error('Project exceeds the 5 MB import limit.');const data=JSON.parse(await file.text());if(data.format!=='sqpr-website-project'||![1,2].includes(data.version))throw Error('Choose a valid Website Factory project JSON.');const config=normalize(data.config);confirmChange('Import this project and replace the current draft?',()=>applyProject(config));}catch(e){tell('Import failed: '+e.message,'error');}
+});
+// Client brochure / one-pager intake: text is mapped into the existing draft
+// fields only; missing facts are reported as Needs review, never invented.
+$('import-brochure').addEventListener('change',async event=>{
+  const file=event.target.files?.[0];event.target.value='';if(!file)return;
+  const review=$('brochure-review');
+  try{
+    if(file.size>8_000_000)throw Error('Choose a brochure under 8 MB.');
+    let text='';
+    if(/\.txt$/i.test(file.name)||file.type==='text/plain')text=await file.text();
+    else if(/\.pdf$/i.test(file.name)||file.type==='application/pdf'){
+      text=await extractPdfText(await file.arrayBuffer());
+      if(!text.trim())throw Error('No readable text in this PDF. Export or copy the brochure text into a .txt file and import that instead.');
+    }else throw Error('Choose a .pdf or .txt brochure or capability sheet.');
+    const {fields,missing,found}=mapBrochure(text);
+    if(!found.length)throw Error('No business facts could be mapped from this document. Check that it is a public marketing one-pager.');
+    const apply=()=>{
+      state=applyIntake(state,fields);dirty=true;hydrate();saveDraft();schedulePreview(0);
+      review.hidden=false;
+      review.replaceChildren(...[...found.map(f=>[true,'Mapped: '+f]),...missing.map(m=>[false,'Needs review: '+m])].map(([ok,label])=>{
+        const li=document.createElement('li');li.dataset.ok=String(ok);li.textContent=(ok?'✓ ':'○ ')+label;return li;
+      }));
+      tell('Brochure imported — '+found.length+' fact groups mapped'+(missing.length?', '+missing.length+' need review':'')+'. Nothing was invented; check the draft before exporting.');
+    };
+    if(dirty)confirmChange('Import this brochure and update the current draft? Copy or download your website first if you need to keep it.',apply);
+    else apply();
+  }catch(e){tell('Brochure import failed: '+e.message,'error');}
 });
 async function imageUpload(file,max){
   if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>12_000_000)throw Error('Choose a PNG, JPEG, or WebP under 12 MB.');

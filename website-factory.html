@@ -32,6 +32,9 @@
       <div class="project-controls"><label class="visually-hidden" for="saved-project">Saved local projects</label><select id="saved-project"><option value="">Saved local projects</option></select><button id="load-project" type="button" class="btn secondary">Open</button></div>
       <label class="import-button">Import project file<input type="file" id="import-project" accept=".json,application/json"></label>
       <p class="field-help">Saved projects stay on this device. Export a backup to move to another device.</p>
+      <label class="import-button">Import client PDF / TXT<input type="file" id="import-brochure" accept=".pdf,.txt,application/pdf,text/plain"></label>
+      <p class="field-help" id="brochure-help">Drop in a client's public brochure or capability sheet to pre-fill the draft. Only upload public marketing material — never IDs, Social Security numbers, bank details, or W-9s. Facts not found in the document stay blank and are marked Needs review; everything stays in this browser until you export.</p>
+      <ul id="brochure-review" class="launch-checks" aria-live="polite" hidden></ul>
     </div>
     <form id="site-editor" autocomplete="off" novalidate>
       <details class="editor-section" open>
