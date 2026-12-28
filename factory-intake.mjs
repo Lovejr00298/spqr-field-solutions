@@ -94,6 +94,21 @@ export function mapBrochure(text){
   const headLine=ls.slice(nameIndex+1,nameIndex+8).find(l=>l.length>=20&&l.length<=160&&!PHONE_RE.test(l)&&!EMAIL_RE.test(l)&&!SECTION_RE.test(l)&&!/^(call|visit|www|serving|licensed)/i.test(l)&&!l.endsWith('?')&&/\./.test(l));
   if(headLine){fields.headline=cleanLine(headLine).slice(0,120).replace(/[.,;]+$/,'');found.push('hero headline');}else missing.push('hero headline');
 
+  // Subheadline: the next declarative sentence after the headline that no other rule consumed.
+  let subLine='';
+  if(headLine){
+    const headIdx=ls.indexOf(headLine);
+    subLine=ls.slice(headIdx+1,headIdx+4).find(l=>l!==areaLine&&l.length>=25&&l.length<=220&&!PHONE_RE.test(l)&&!EMAIL_RE.test(l)&&!SECTION_RE.test(l)&&!STEP_RE.test(l)&&!/^[•\-\*◦▪]/.test(l)&&!l.endsWith('?')&&/\./.test(l)&&!/^(call|visit|www)/i.test(l))||'';
+  }
+  if(subLine){fields.subheadline=cleanLine(subLine).slice(0,300);found.push('subheadline');}
+  else missing.push('subheadline — write one or leave blank');
+
+  // Eyebrow tagline and CTA label are almost never literal brochure lines; unless found they are
+  // cleared so unrelated preset copy never mixes into another trade.
+  missing.push('eyebrow tagline — write one or leave blank');
+  missing.push('call-to-action button label — write one or leave blank');
+  missing.push('highlight stats strip — add real numbers or leave blank');
+
   // Bulleted services/features → pillars. Bullets: "• ", "- ", "* " or ALL-CAPS service words in a services section.
   const bullets=ls.filter(l=>/^[•\-\*◦▪]/.test(l)&&l.length>10).map(l=>l.replace(/^[•\-\*◦▪]\s*/,''));
   const servicesIdx=ls.findIndex(l=>SECTION_RE.test(l)&&/^(services|what we do|our services)/i.test(l));
@@ -141,6 +156,10 @@ export function mapBrochure(text){
 export function applyIntake(config,fields){
   const out={...config};
   for(const key of ['brand','headline','area','email','phone'])if(typeof fields[key]==='string'&&fields[key])out[key]=fields[key];
+  // Brochure-omitted eyebrow/subheadline/CTA copy is cleared rather than left as unrelated preset text.
+  for(const key of ['tagline','subheadline','cta'])out[key]=typeof fields[key]==='string'?fields[key]:'';
+  // Highlight stats are never invented: brochure-omitted metrics clear the preset strip entirely.
+  if(!Array.isArray(fields.metrics))out.metrics=[];
   if(Array.isArray(fields.pillars))out.pillars=out.pillars.map((row,i)=>({...row,...(fields.pillars[i]||{})}));
   if(Array.isArray(fields.steps))out.steps=out.steps.map((row,i)=>({...row,...(fields.steps[i]||{})}));
   if(Array.isArray(fields.faqs))out.faqs=out.faqs.map((row,i)=>({...row,...(fields.faqs[i]||{})}));
