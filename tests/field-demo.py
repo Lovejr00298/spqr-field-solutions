@@ -15,16 +15,33 @@ with sync_playwright() as p:
  for width in (320,390,768,1440):
   page=browser.new_page(viewport={'width':width,'height':900});errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
   page.goto(url)
-  door=page.locator('#field')
-  pilot=door.get_by_role('link',name='Field pilot access ↗')
-  expect(pilot).to_be_visible()
-  expect(page.locator('#access')).not_to_contain_text('Field pilot access')
-  expect(page.locator('#real, #health')).not_to_contain_text(['Field pilot access','Field pilot access'])
+  nav=page.locator('header .nav-min')
+  expect(nav.get_by_role('link',name='Platforms')).to_be_visible()
+  expect(nav.get_by_role('link',name='Sign in')).to_be_visible()
+  sandbox=page.locator('footer a[data-sandbox]')
+  expect(sandbox).to_have_count(1)
+  assert sandbox.get_attribute('href').startswith('https://engine.proverifyfield.com/reviewer'),'sandbox footer href changed'
+  assert page.locator('header a[data-sandbox]').count()==0,'sandbox link leaked into the header'
+  card=page.locator('#field.platform-card')
+  expect(card.locator('.pill')).to_have_text('Pilot access')
+  expect(card.get_by_role('link',name='Open Field Services')).to_be_visible()
+  expect(card.locator('.platform-apps')).to_contain_text('MakeReadyProVerify™')
+  expect(card.locator('.platform-apps')).to_contain_text('WaterOpsPro™')
+  expect(page.locator('#real .pill')).to_have_text('Live')
+  expect(page.locator('#health .pill')).to_have_text('In development')
+  for pid in ('field','real','health'):
+   box=page.locator(f'#{pid} .platform-btn').bounding_box()
+   assert box['height']>=44,f'tap target under 44px on #{pid}'
+  expect(page.locator('.factory-band')).to_contain_text('Turn a public brochure into a mobile-ready website draft')
+  expect(page.locator('.trust-strip')).to_contain_text('Based in Central Florida')
+  expect(page.locator('footer')).to_contain_text('863-430-8183')
+  expect(page.locator('footer')).to_contain_text('Terms')
+  expect(page.locator('footer')).to_contain_text('Privacy')
+  for img in page.locator('.platform-cover').all():
+   assert img.get_attribute('alt') and len(img.get_attribute('alt'))>30,'cover image missing descriptive alt'
   no_overflow(page,width)
   if screens:page.screenshot(path=f'{screens}/home-{width}.png')
-  door.locator('h2').click();page.wait_for_url(re.compile(r'/field-services/$'))
-  page.goto(url);page.locator('#field').get_by_role('link',name='Field pilot access ↗').click()
-  page.wait_for_url(re.compile(r'/field-services/#access$'));expect(page.locator('#access')).to_be_in_viewport()
+  card.get_by_role('link',name='Open Field Services').click();page.wait_for_url(re.compile(r'/field-services/$'))
   page.goto(url+'field-services/')
   top=page.locator('.value-banner').get_by_role('link',name='Field pilot access ↗')
   expect(top).to_be_visible()

@@ -4,13 +4,23 @@ import {readFile} from 'node:fs/promises';
 const page = p => readFile(new URL(`../${p}`, import.meta.url), 'utf8');
 const PILOT = 'Field pilot access ↗';
 
-test('Field pilot access lives in the Field Services door, not the generic customer footer', async () => {
+test('homepage uses the simplified layout: pilot access is a status pill, sandbox link lives quietly in the footer', async () => {
   const html = await page('index.html');
-  const door = html.match(/<article class="gateway-door door-field" id="field"[\s\S]*?<\/article>/)[0];
-  assert.ok(door.includes(`href="/field-services/#access" data-pilot-access>${PILOT}`));
-  const access = html.match(/<section class="wrap gateway-access" id="access">[\s\S]*?<\/section>/)[0];
-  assert.ok(!access.includes(PILOT));
-  assert.equal(html.split(PILOT).length - 1, 1);
+  assert.ok(!html.includes('owner-strip'), 'no competing owner-strip CTAs on the homepage');
+  assert.ok(!html.includes('app-directory'), 'no modal app directory on the homepage');
+  const card = html.match(/<article class="platform-card" id="field">[\s\S]*?<\/article>/)[0];
+  assert.ok(card.includes('Pilot access'));
+  assert.ok(card.includes('Open Field Services'));
+  assert.ok(card.includes('MakeReadyProVerify™') && card.includes('WaterOpsPro™'), 'five field apps listed inline');
+  const SANDBOX = 'https://engine.proverifyfield.com/reviewer';
+  const occurrences = html.split(SANDBOX).length - 1;
+  assert.equal(occurrences, 1, 'sandbox URL exactly once');
+  const footer = html.match(/<footer>[\s\S]*?<\/footer>/)[0];
+  assert.ok(footer.includes(SANDBOX) && footer.includes('IT Reviewer Sandbox'), 'quiet footer sandbox link');
+  assert.ok(!html.match(/<header[\s\S]*?<\/header>/)[0].includes(SANDBOX), 'sandbox link not in the header');
+  const nav = html.match(/<header[\s\S]*?<\/header>/)[0];
+  assert.ok(nav.includes('>Platforms</a>') && nav.includes('>Sign in</a>'));
+  assert.ok(!html.includes('Field pilot access'), 'pilot access link stays off the simplified homepage');
 });
 
 test('/field-services shows Field pilot access at the top, before the hero', async () => {

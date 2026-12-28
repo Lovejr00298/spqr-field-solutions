@@ -19,14 +19,16 @@ with sync_playwright() as p:
   page=ctx.new_page()
   errors=[]; page.on('pageerror',lambda e:errors.append(str(e)))
   page.goto(url)
-  expect(page.locator('.owner-strip')).to_be_visible()
-  expect(page.locator('.owner-factory')).to_have_text('Website Factory™ →')
-  assert page.locator('.owner-strip').bounding_box()['y'] < page.locator('header.bar').bounding_box()['y']
+  expect(page.locator('header.bar')).to_be_visible()
+  expect(page.locator('.nav-min').get_by_role('link',name='Platforms')).to_be_visible()
+  expect(page.locator('.nav-min').get_by_role('link',name='Sign in')).to_be_visible()
+  assert page.locator('.owner-strip').count()==0,'competing owner-strip CTAs must stay off the simplified homepage'
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
-  expect(page.locator('.gateway-door')).to_have_count(3)
-  expect(page.locator('#products')).to_be_visible()
+  expect(page.locator('.platform-card')).to_have_count(3)
+  expect(page.locator('#platforms')).to_be_visible()
+  expect(page.locator('.factory-band')).to_contain_text('Turn a public brochure into a mobile-ready website draft')
   assert page.locator('#brief').count()==0
-  page.locator('#real.gateway-door').click()
+  page.locator('#real').get_by_role('link',name='Open EquitySurplusPro').click()
   expect(page.locator('h1')).to_have_text('SQPR EquitySurplusPro™')
   assert 'Real Estate' in page.title()
   page.locator('#category').select_option(index=2)
@@ -48,15 +50,17 @@ with sync_playwright() as p:
   expect(page.locator('#contact')).to_contain_text('protected health information')
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
   page.goto(url+'?reviewer=test-code-123')
-  expect(page.locator('.owner-sandbox')).to_have_attribute('href','https://engine.proverifyfield.com/reviewer?code=test-code-123')
+  expect(page.locator('.footer-sandbox')).to_have_attribute('href','https://engine.proverifyfield.com/reviewer?code=test-code-123')
   assert 'reviewer=' not in page.url
   page.mouse.wheel(0,1500); page.wait_for_timeout(200)
-  assert abs(page.locator('.owner-strip').bounding_box()['y'])<1
+  assert abs(page.locator('header.bar').bounding_box()['y'])<1,'sticky top bar must stay pinned'
   page.goto(url+'website-factory.html')
   expect(page.locator('.eco-strip .eco-sandbox')).to_have_attribute('href','https://engine.proverifyfield.com/reviewer?code=test-code-123')
   page.evaluate("localStorage.removeItem('sqpr-reviewer-code')")
   page.goto(url)
-  expect(page.locator('.owner-sandbox')).to_have_attribute('href','https://engine.proverifyfield.com/reviewer')
+  expect(page.locator('.footer-sandbox')).to_have_attribute('href','https://engine.proverifyfield.com/reviewer')
+  assert page.locator('#app-directory').count()==0,'modal directory must stay off the simplified homepage'
+  page.goto(url+'field-services/')
   page.get_by_role('button',name='Open app directory').click()
   expect(page.locator('#app-directory')).to_be_visible()
   assert page.locator('#app-directory .directory-entry').count()==9
@@ -91,7 +95,7 @@ with sync_playwright() as p:
   assert incoming[0]['request_id']==incoming[1]['request_id']
   assert incoming[1]['profession']=='field' and incoming[1]['service']=='TrackProVerify™'
   expect(page.locator('#need')).to_have_value('')
-  page.locator('.owner-factory').click()
+  page.goto(url+'website-factory.html')
   expect(page.locator('#editor-title')).to_be_visible()
   expect(page.locator('#preset-list button')).to_have_count(5)
   expect(page.locator('#theme-list button')).to_have_count(10)

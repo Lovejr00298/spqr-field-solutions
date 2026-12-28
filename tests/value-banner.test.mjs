@@ -6,13 +6,13 @@ const HEADLINE = 'Eliminate Costly Return Jobsite Visits Before Crews Leave the 
 const SUBTEXT = 'Unnecessary return jobsite visits cost you revenue, production, and time by forcing you to redeploy expensive equipment and personnel due to missing and inaccurate information. We build customized, SOP-locked verification apps to help reduce or eliminate those visits.';
 const page = p => readFile(new URL(`../${p}`, import.meta.url), 'utf8');
 
-test('homepage Field Services door carries the return-visit value statement', async () => {
+test('homepage Field Services card leads with the return-visit outcome; other cards do not', async () => {
   const html = await page('index.html');
-  const door = html.match(/<article class="gateway-door door-field" id="field"[\s\S]*?<\/article>/)[0];
-  assert.ok(door.includes(HEADLINE) && door.includes(SUBTEXT));
+  const card = html.match(/<article class="platform-card" id="field">[\s\S]*?<\/article>/)[0];
+  assert.ok(card.includes('Eliminate costly return jobsite visits before crews leave the site.'));
   for (const id of ['real', 'health']) {
-    const other = html.match(new RegExp(`<a class="gateway-door" id="${id}"[\\s\\S]*?</a>`));
-    if (other) assert.ok(!other[0].includes(HEADLINE));
+    const other = html.match(new RegExp(`<article class="platform-card" id="${id}"[\\s\\S]*?<\\/article>`));
+    assert.ok(other && !other[0].includes('jobsite visits'), id);
   }
 });
 
